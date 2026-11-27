@@ -186,8 +186,11 @@ form.sent .ok{display:block}
 .collab-copy .lead{margin:0;max-width:none}
 .collab-copy .lead b:not(.lime){color:var(--ink)}
 .flow{display:flex;align-items:center;gap:12px;width:min(100%,420px);padding:12px 18px;border-radius:99px;background:#16161a;border:1px solid var(--line);color:#fff;font-weight:600;font-size:15px;white-space:nowrap}
-.flow i{flex:1;height:2px;background:repeating-linear-gradient(90deg,var(--lime) 0 8px,transparent 8px 14px);background-size:28px 2px;animation:dash 1s linear infinite}
-@keyframes dash{to{background-position:28px 0}}
+.flow .track{position:relative;flex:1;height:18px;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.flow .track::before{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:rgba(219,254,100,.25)}
+.flow .track b{position:absolute;bottom:1px;left:-18px;width:16px;height:16px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10' r='10' fill='%23DBFE64'/%3E%3Cpath d='M3 4.5c3.5 2.2 3.5 8.8 0 11M17 4.5c-3.5 2.2-3.5 8.8 0 11' fill='none' stroke='%23fff' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E") center/contain no-repeat;animation:roll 3.2s linear infinite}
+.flow .track b:nth-child(2){animation-delay:-.8s}.flow .track b:nth-child(3){animation-delay:-1.6s}.flow .track b:nth-child(4){animation-delay:-2.4s}
+@keyframes roll{from{left:-18px;transform:rotate(0)}to{left:100%;transform:rotate(900deg)}}
 .donate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
 
 footer{padding:56px max(5vw,16px) 40px;border-top:1px solid var(--line)}
@@ -238,6 +241,7 @@ footer small .linkbtn{margin-left:10px}
 @media(max-height:720px) and (min-width:761px){.orb.o3{display:none}}
 @media(prefers-reduced-motion:reduce){
   .lockup>*{opacity:1;transform:none}
+  .flow .track b:nth-child(1){left:10%}.flow .track b:nth-child(2){left:35%}.flow .track b:nth-child(3){left:60%}.flow .track b:nth-child(4){left:85%}
   #hero{height:100vh}
   *{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
@@ -312,7 +316,7 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
     </div>
     <div class="collab-copy rv">
       <p class="lead">Every ball so far came from <b>East Glos Club</b>. <b data-count="ballsSaved" class="lime">0</b> used balls from its courts that would have gone to landfill are becoming REGRIP grips.</p>
-      <div class="flow" aria-hidden="true"><span id="flowN">248 balls</span><i></i><span class="lime">REGRIP</span></div>
+      <div class="flow" aria-hidden="true"><span id="flowN">248 balls</span><span class="track"><b></b><b></b><b></b><b></b></span><span class="lime">REGRIP</span></div>
       <a class="btn ghost" href="#donate">Is your club next?</a>
     </div>
   </div>
