@@ -251,7 +251,10 @@ footer small .linkbtn{margin-left:10px}
 <script defer src="/_vercel/insights/script.js"></script>
 <script>
 /* Microsoft Clarity (session recordings + heatmaps). Consent defaults to denied until the visitor accepts. */
-(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zkaumq92l1");
+/* skip Vercel preview builds (bots screenshot them) and local copies, so only the real site is recorded */
+var skipClarity=/-ftc13\.vercel\.app$/.test(location.hostname)||!/^https?:$/.test(location.protocol);
+window.clarity=window.clarity||function(){(window.clarity.q=window.clarity.q||[]).push(arguments)};
+if(!skipClarity)(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window,document,"clarity","script","zkaumq92l1");
 (function(){var ok=null;try{ok=localStorage.getItem('regrip-cookies')}catch(e){}
 window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"granted":"denied"});})();
 </script>
