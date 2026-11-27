@@ -151,11 +151,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .card .av{width:84px;height:84px;border-radius:50%;background:#3a3a33;display:grid;place-items:center;font:italic 900 32px Archivo,sans-serif;color:var(--lime);margin-bottom:8px}
 .card .f span{color:var(--mute);font-size:15px}
 
-.shop{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);margin-top:40px;align-items:start}
-.prod{background:var(--deep);border-radius:28px;overflow:hidden;position:relative}
-.prod img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:50% 40%}
-.prod .pi{padding:24px 26px 28px}
-.prod .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.shop{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);margin-top:40px;align-items:center}
 .price{font:italic 900 34px Archivo,sans-serif;color:var(--lime);white-space:nowrap}
 .warn{margin-top:16px;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,190,80,.5);background:rgba(255,190,80,.08);font-size:14px;color:#ffd99a}
 form{display:grid;gap:16px;background:var(--card);border-radius:28px;padding:clamp(22px,3vw,36px)}
@@ -166,10 +162,53 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:0;border-c
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .ok{display:none;padding:14px;border-radius:14px;background:rgba(219,254,100,.12);color:var(--lime);font-weight:600}
 form.sent .ok{display:block}
-.swatches{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-.sw{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.sw i{width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 30% 40%,var(--lime) 0 2px,transparent 3px),radial-gradient(circle at 70% 65%,var(--lime) 0 1.5px,transparent 2.5px),#1b1b1b}
-.sw[aria-pressed=true]{border-color:var(--lime);background:rgba(219,254,100,.1)}
+.stage{position:relative;border-radius:28px;background:radial-gradient(70% 60% at 50% 45%,rgba(219,254,100,.10),transparent 70%),#141416;border:1px solid var(--line);overflow:hidden}
+.stage svg{display:block;width:100%;height:auto}
+.stage .rc{fill:var(--c);transition:fill .45s ease}
+.stage .tp{fill:var(--t);transition:fill .45s ease}
+.stage .tt{fill:var(--tt);font:italic 900 15px Archivo,sans-serif;letter-spacing:.04em}
+.stage svg{animation:bob 5s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px)}}
+.stage .tag{position:absolute;left:18px;bottom:16px;padding:6px 12px;border-radius:99px;background:rgba(0,0,0,.55);font-size:13px;font-weight:600;color:var(--lime)}
+.buy .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.buy h3{font-size:28px}
+.pick{margin-top:22px;color:var(--mute)}.pick b{color:var(--ink)}
+.swatches{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.sw{width:44px;height:44px;border-radius:50%;border:2px solid transparent;padding:3px;background:none;cursor:pointer;transition:transform .2s,border-color .2s}
+.sw i{display:block;width:100%;height:100%;border-radius:50%;background:radial-gradient(circle at 30% 35%,#E9F56A 0 1.6px,transparent 2.4px),radial-gradient(circle at 68% 62%,#E9F56A 0 1.3px,transparent 2px),radial-gradient(circle at 45% 78%,#E9F56A 0 1px,transparent 1.8px),var(--c);box-shadow:inset 0 -4px 8px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.12)}
+.sw:hover{transform:scale(1.1)}
+.sw[aria-checked=true]{border-color:var(--lime)}
+.addrow{display:flex;gap:12px;margin-top:24px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;height:52px}
+.qty button{width:46px;height:100%;background:none;border:0;color:var(--ink);font-size:22px;cursor:pointer;border-radius:99px}
+.qty button:hover{color:var(--lime)}
+.qty output{min-width:26px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.btn.add{flex:1;min-height:52px;font-size:17px}
+.btn.add.done{background:#fff}
+.navr{display:flex;gap:10px}
+.cartbtn{position:relative}
+.cartbtn i{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;background:var(--lime);color:#111;font:700 12px/20px Inter,sans-serif;font-style:normal;text-align:center}
+.cartbtn i.zero{display:none}
+.cartbtn i.pop{animation:pop .4s cubic-bezier(.3,1.6,.5,1)}
+.cart{position:fixed;top:0;right:0;bottom:0;width:min(420px,100%);z-index:80;background:#151517;border-left:1px solid var(--line);transform:translateX(100%);transition:transform .35s cubic-bezier(.2,.8,.2,1);display:flex}
+.cart.open{transform:none}
+.cart-in{display:flex;flex-direction:column;width:100%;padding:20px;overflow-y:auto}
+.cart-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+#cartItems{flex:1 0 auto}
+[hidden]{display:none!important}
+.ci{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ci .dot{width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 30% 35%,#E9F56A 0 1.6px,transparent 2.4px),radial-gradient(circle at 68% 62%,#E9F56A 0 1.3px,transparent 2px),var(--c);box-shadow:inset 0 -4px 8px rgba(0,0,0,.35)}
+.ci .nm{font-weight:600}.ci .nm small{display:block;color:var(--mute);font-weight:400}
+.ci .qty{height:38px;margin-top:6px;width:max-content}.ci .qty button{width:34px;font-size:18px}
+.ci .rt{text-align:right}.ci .rt b{display:block;font-variant-numeric:tabular-nums}
+.ci .rm{background:none;border:0;color:var(--mute);font:13px Inter,sans-serif;text-decoration:underline;cursor:pointer;padding:8px 0;min-height:32px}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.cart-f{flex-shrink:0;border-top:1px solid var(--line);padding-top:16px;display:grid;gap:14px}
+.cart-f .subt{display:flex;justify-content:space-between;font-size:18px}
+.soon p{color:var(--mute);font-size:14px;margin-bottom:12px}.soon p b{color:var(--ink)}
+.soon form{padding:0;background:none;gap:12px}
+.scrim{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
 
 .collab{position:relative;overflow:hidden;text-align:center;background:radial-gradient(60% 55% at 50% 38%,rgba(219,254,100,.10),transparent 70%),var(--bg)}
 .lockup{display:flex;align-items:center;justify-content:center;gap:clamp(20px,4vw,56px);padding:clamp(10px,3vw,30px) 0}
@@ -215,6 +254,7 @@ footer small .linkbtn{margin-left:10px}
 @media(max-width:900px){
   .steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:36px}.steps::before{display:none}
   .shop,.donate,.calc{grid-template-columns:minmax(0,1fr)}
+  .shop .stage{order:0}
 }
 @media(max-width:760px){
   nav .links{display:none}
@@ -264,7 +304,7 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
 <nav id="nav">
   <a class="logo" href="#top" aria-label="REGRIP home"><img src="logo.png" alt="REGRIP"></a>
   <div class="links"><a href="#about">About</a><a href="#impact">Impact</a><a href="#shop">Shop</a></div>
-  <button class="menu" id="menuBtn" aria-label="Open menu"><span></span></button>
+  <div class="navr"><button class="menu cartbtn" id="cartBtn" aria-label="Open cart"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h12l-1 13H7z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><i id="cartCount">0</i></button><button class="menu" id="menuBtn" aria-label="Open menu"><span></span></button></div>
 </nav>
 <div class="drawer" id="drawer">
   <button class="menu" id="menuClose" aria-label="Close menu">✕</button>
@@ -376,31 +416,85 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
 
 <section class="band" id="shop" style="background:var(--deep)">
   <div class="wrap">
-    <h2 class="rv">The <span class="lime">REGRIP</span> grip.</h2>
+    <h2 class="rv">The <span class="lime">REGRIP</span> grip roll.</h2>
     <div class="shop">
-      <div class="prod rv">
-        <img src="frames/f220.webp" alt="REGRIP recycled rubber grip with yellow felt flecks on a racket handle">
-        <div class="pi">
-          <div class="row"><h3>REGRIP Grip Roll</h3><span class="price" id="price"></span></div>
-          <p class="lead" style="font-size:16px;margin-top:8px">A roll of recycled padel-ball rubber with yellow felt flecks, bound with natural latex. Enough to regrip about 3 rackets.</p>
-          <div class="swatches" id="sw">
-            <button class="sw" aria-pressed="true"><i></i>Court black / felt fleck</button>
-          </div>
-          <p class="warn"><b>Allergy warning:</b> contains natural rubber latex. Not suitable for people with a latex allergy.</p>
-        </div>
+      <div class="stage rv" id="stage" style="--c:#1c1c1c;--t:#DBFE64;--tt:#111">
+        <svg viewBox="0 0 600 440" role="img" aria-labelledby="rollAlt">
+          <title id="rollAlt">A REGRIP grip roll with GET A GRIP finishing tape</title>
+          <defs>
+            <pattern id="fleck" width="46" height="46" patternUnits="userSpaceOnUse">
+              <circle cx="6" cy="9" r="1.6" fill="#E9F56A"/><circle cx="27" cy="4" r="1.1" fill="#E9F56A"/><circle cx="38" cy="22" r="1.7" fill="#E9F56A"/>
+              <circle cx="15" cy="30" r="1.2" fill="#E9F56A"/><circle cx="31" cy="39" r="1.5" fill="#E9F56A"/><circle cx="4" cy="42" r="1" fill="#E9F56A"/>
+            </pattern>
+            <linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+              <stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
+            </linearGradient>
+            <radialGradient id="faceG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
+            <path id="tapeV" d="M322 90 V312"/>
+            <path id="tapeH" d="M478 345 L560 349"/>
+          </defs>
+          <ellipse cx="330" cy="372" rx="250" ry="22" fill="#000" opacity=".45"/>
+          <!-- unrolled tail -->
+          <path class="rc" d="M250 318 L560 334 L560 364 L240 350 Z"/>
+          <path d="M250 318 L560 334 L560 364 L240 350 Z" fill="url(#fleck)" opacity=".8"/>
+          <path d="M250 318 L560 334 L560 364 L240 350 Z" fill="url(#shadeV)"/>
+          <path class="tp" d="M478 330 L520 332 L520 362 L478 360 Z"/>
+          <!-- roll body -->
+          <path class="rc" d="M210 80 L380 80 A70 120 0 0 1 380 320 L210 320 Z"/>
+          <path d="M210 80 L380 80 A70 120 0 0 1 380 320 L210 320 Z" fill="url(#fleck)" opacity=".8"/>
+          <path d="M210 80 L380 80 A70 120 0 0 1 380 320 L210 320 Z" fill="url(#shadeV)"/>
+          <rect class="tp" x="302" y="80" width="40" height="240"/>
+          <rect x="302" y="80" width="40" height="240" fill="url(#shadeV)"/>
+          <text class="tt" font-size="15"><textPath href="#tapeV" textLength="222" lengthAdjust="spacing">GET A GRIP • GET A GRIP • GET A</textPath></text>
+          <!-- end face with spiral layers and core -->
+          <ellipse class="rc" cx="210" cy="200" rx="70" ry="120"/>
+          <ellipse cx="210" cy="200" rx="70" ry="120" fill="url(#fleck)" opacity=".8"/>
+          <ellipse cx="210" cy="200" rx="70" ry="120" fill="url(#faceG)"/>
+          <g fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.4">
+            <ellipse cx="210" cy="200" rx="60" ry="103"/><ellipse cx="210" cy="200" rx="50" ry="86"/><ellipse cx="210" cy="200" rx="41" ry="70"/><ellipse cx="210" cy="200" rx="33" ry="56"/>
+          </g>
+          <ellipse cx="210" cy="200" rx="26" ry="44" fill="#c9a46c"/>
+          <ellipse cx="212" cy="200" rx="18" ry="32" fill="#1a1712"/>
+        </svg>
+        <span class="tag">Tape reads GET A GRIP</span>
       </div>
-      <form class="rv" id="interest" novalidate data-clarity-mask="true">
-        <h3>Register your interest</h3>
-        <p class="lead" style="font-size:15px;margin:0">Our first batch is nearly ready. Leave your details and we'll let you know when you can buy.</p>
-        <div class="fl"><label for="iName">Name</label><input type="text" id="iName" required autocomplete="name"></div>
-        <div class="fl"><label for="iEmail">Email</label><input type="email" id="iEmail" required autocomplete="email"></div>
-        <div class="fl"><label for="iQty">How many rolls?</label><input type="number" id="iQty" min="1" max="20" value="1"></div>
-        <button class="btn" type="submit">Register interest</button>
-        <p class="ok" role="status">Thanks – you're on the list. We'll be in touch.</p>
-      </form>
+      <div class="buy rv">
+        <div class="row"><h3>REGRIP Grip Roll</h3><span class="price" id="price"></span></div>
+        <p class="lead" style="font-size:16px;margin-top:8px">A roll of recycled padel-ball rubber with yellow felt flecks, bound with natural latex. Enough to regrip about 3 rackets, finished with our GET A GRIP tape.</p>
+        <p class="pick">Colour: <b id="cName">Court Black</b></p>
+        <div class="swatches" id="sw" role="radiogroup" aria-label="Colour"></div>
+        <div class="addrow">
+          <div class="qty" aria-label="Quantity"><button type="button" id="qMinus" aria-label="Fewer">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="More">+</button></div>
+          <button class="btn add" id="addBtn" type="button">Add to cart</button>
+        </div>
+        <p class="note">Checkout opens soon through Young Enterprise's official shop.</p>
+        <p class="warn"><b>Allergy warning:</b> contains natural rubber latex. Not suitable for people with a latex allergy.</p>
+      </div>
     </div>
   </div>
 </section>
+
+<aside class="cart" id="cart" aria-label="Your cart" aria-hidden="true">
+  <div class="cart-in">
+    <div class="cart-h"><h3>Your cart</h3><button class="menu" id="cartClose" aria-label="Close cart">✕</button></div>
+    <div id="cartItems"></div>
+    <div class="cart-f">
+      <div class="subt"><span>Subtotal</span><b id="cartSub">£0.00</b></div>
+      <button class="btn" id="checkoutBtn" type="button" style="width:100%">Checkout</button>
+      <div class="soon" id="soon" hidden>
+        <p><b>Checkout isn't open yet.</b> We'll sell through Young Enterprise's official shop very soon. Leave your email and we'll tell you the moment it opens. Your cart is saved on this device.</p>
+        <form id="interest" novalidate data-clarity-mask="true">
+          <div class="fl"><label for="iName">Name</label><input type="text" id="iName" required autocomplete="name"></div>
+          <div class="fl"><label for="iEmail">Email</label><input type="email" id="iEmail" required autocomplete="email"></div>
+          <button class="btn" type="submit">Tell me when it opens</button>
+          <p class="ok" role="status">Thanks, you're on the list.</p>
+        </form>
+      </div>
+    </div>
+  </div>
+</aside>
+<div class="scrim" id="scrim"></div>
 
 <section class="band" id="donate">
   <div class="wrap donate">
@@ -446,6 +540,12 @@ const CONFIG = {
   ballsPerGrip: 2,        // balls of rubber in one grip
   kgPerBall: 0.057,       // weight of one padel ball in kg
   price: '£8',
+  priceNum: 8,
+  colours: [
+    ['Court Black', '#1c1c1c'], ['Volt Lime', '#DBFE64'], ['Ocean Blue', '#1f4fbf'], ['Sky Blue', '#5aa9e6'],
+    ['Ruby Red', '#c62f2f'], ['Hot Pink', '#e84d9a'], ['Sunset Orange', '#f07a24'], ['Royal Purple', '#6b3fb5'],
+    ['Forest Green', '#2f7d4a'], ['Chalk White', '#ecebe4']
+  ],
   tests: [ ['Stretch', 8], ['Bend', 9], ['Rub', 7], ['Damp', 8] ]
 };
 const DATA = { ballsSaved: CONFIG.ballsSaved, ballsPerGrip: CONFIG.ballsPerGrip,
@@ -605,6 +705,73 @@ $('ckNo').onclick = () => setChoice('no');
 $('ckOpen').onclick = () => ck.classList.add('show');
 $('ckInfo').onclick = () => { const m = $('ckMore'), open = m.hidden; m.hidden = !open; $('ckInfo').setAttribute('aria-expanded', open); $('ckInfo').textContent = open ? 'Hide info' : 'See info here'; };
 if (!choice) setTimeout(() => ck.classList.add('show'), 2500);
+
+
+/* ===== shop: colour picker + cart (checkout not live yet) ===== */
+const stage = $('stage'), swWrap = $('sw');
+let colour = 0, qty = 1, cart = [];
+try { cart = JSON.parse(localStorage.getItem('regrip-cart') || '[]').filter(l => CONFIG.colours[l.c] && l.q > 0); } catch (e) { cart = []; }
+const money = n => '£' + n.toFixed(2);
+function paint(i) {
+  const [name, hex] = CONFIG.colours[i];
+  const lime = hex.toUpperCase() === '#DBFE64';
+  stage.style.setProperty('--c', hex);
+  stage.style.setProperty('--t', lime ? '#111111' : '#DBFE64');
+  stage.style.setProperty('--tt', lime ? '#DBFE64' : '#111111');
+  $('cName').textContent = name;
+  swWrap.querySelectorAll('.sw').forEach((b, j) => { b.setAttribute('aria-checked', j === i); b.tabIndex = j === i ? 0 : -1; });
+}
+swWrap.innerHTML = CONFIG.colours.map(([n, h], i) => `<button type="button" class="sw" role="radio" aria-label="${esc(n)}" title="${esc(n)}" style="--c:${esc(h)}"><i></i></button>`).join('');
+swWrap.querySelectorAll('.sw').forEach((b, i) => {
+  b.onclick = () => { colour = i; paint(i); };
+  b.onkeydown = e => {
+    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+    if (!d) return; e.preventDefault();
+    colour = (colour + d + CONFIG.colours.length) % CONFIG.colours.length; paint(colour); swWrap.children[colour].focus();
+  };
+});
+paint(0);
+const setQty = v => { qty = Math.max(1, Math.min(20, v)); $('qVal').textContent = qty; };
+$('qMinus').onclick = () => setQty(qty - 1);
+$('qPlus').onclick = () => setQty(qty + 1);
+
+const cartEl = $('cart'), scrim = $('scrim');
+function save() { try { localStorage.setItem('regrip-cart', JSON.stringify(cart)); } catch (e) {} }
+function renderCart(bump) {
+  const n = cart.reduce((a, l) => a + l.q, 0);
+  const badge = $('cartCount');
+  badge.textContent = n; badge.classList.toggle('zero', n === 0);
+  if (bump) { badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
+  $('cartItems').innerHTML = cart.length ? cart.map((l, i) => {
+    const [name, hex] = CONFIG.colours[l.c];
+    return `<div class="ci"><span class="dot" style="--c:${esc(hex)}"></span><div><div class="nm">Grip Roll<small>${esc(name)}</small></div><div class="qty"><button type="button" data-a="-" data-i="${i}" aria-label="Fewer">−</button><output>${l.q}</output><button type="button" data-a="+" data-i="${i}" aria-label="More">+</button></div></div><div class="rt"><b>${money(l.q * CONFIG.priceNum)}</b><button type="button" class="rm" data-a="x" data-i="${i}">Remove</button></div></div>`;
+  }).join('') : '<p class="empty">Your cart is empty.</p>';
+  $('cartSub').textContent = money(n * CONFIG.priceNum);
+  $('checkoutBtn').disabled = !cart.length; $('checkoutBtn').style.opacity = cart.length ? 1 : .4;
+  save();
+}
+$('cartItems').onclick = e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  const l = cart[+b.dataset.i];
+  if (b.dataset.a === '+') l.q = Math.min(20, l.q + 1);
+  if (b.dataset.a === '-') l.q -= 1;
+  if (b.dataset.a === 'x' || l.q < 1) cart.splice(+b.dataset.i, 1);
+  renderCart();
+};
+function openCart() { cartEl.classList.add('open'); cartEl.setAttribute('aria-hidden', 'false'); scrim.classList.add('on'); }
+function closeCart() { cartEl.classList.remove('open'); cartEl.setAttribute('aria-hidden', 'true'); scrim.classList.remove('on'); }
+$('cartBtn').onclick = openCart; $('cartClose').onclick = closeCart; scrim.onclick = closeCart;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
+$('addBtn').onclick = () => {
+  const ex = cart.find(l => l.c === colour);
+  if (ex) ex.q = Math.min(20, ex.q + qty); else cart.push({c: colour, q: qty});
+  renderCart(true);
+  const b = $('addBtn'); b.textContent = 'Added ✓'; b.classList.add('done');
+  setTimeout(() => { b.textContent = 'Add to cart'; b.classList.remove('done'); }, 1400);
+  setTimeout(openCart, 350);
+};
+$('checkoutBtn').onclick = () => { $('soon').hidden = false; $('checkoutBtn').hidden = true; };
+renderCart();
 
 /* forms: Base44 will save these – for now they just confirm */
 ['interest', 'donateForm'].forEach(id => {
