@@ -202,7 +202,9 @@ footer small{color:var(--mute)}
 .cookie{position:fixed;left:16px;right:16px;bottom:16px;z-index:70;max-width:520px;margin-left:auto;background:rgba(22,22,26,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:22px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:none}
 .cookie.show{display:block;animation:fade .4s both}
 .cookie p{font-size:15px;color:var(--mute)}
-.cookie p b{color:var(--ink)}
+.cookie p b{color:var(--ink);margin-right:6px}
+.cookie .linkbtn{color:var(--lime);font-size:15px}
+.cookie .ckmore{margin-top:10px;font-size:14px}
 .cookie .row2{display:flex;gap:10px;margin-top:14px}
 .cookie .btn{flex:1;min-height:46px;padding:0 18px}
 .linkbtn{background:none;border:0;padding:0;color:var(--mute);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer}
@@ -424,7 +426,8 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
 </footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie choice">
-  <p><b>Can we use cookies?</b> We use Microsoft Clarity to see how people use this site, including anonymous recordings of visits, so we can make it better. Nothing you type is recorded.</p>
+  <p><b>Accept cookies?</b> <button class="linkbtn" id="ckInfo" aria-expanded="false" aria-controls="ckMore">See info here</button></p>
+  <p class="ckmore" id="ckMore" hidden>We use Microsoft Clarity to see how people use this site, including anonymous recordings of visits, so we can make it better. Nothing you type into our forms is recorded, and nothing is shared with advertisers. You can change your choice any time with "Cookie settings" at the bottom of the page.</p>
   <div class="row2"><button class="btn ghost" id="ckNo">Decline</button><button class="btn" id="ckYes">Accept</button></div>
 </div>
 
@@ -593,6 +596,7 @@ function setChoice(v) {
 $('ckYes').onclick = () => setChoice('yes');
 $('ckNo').onclick = () => setChoice('no');
 $('ckOpen').onclick = () => ck.classList.add('show');
+$('ckInfo').onclick = () => { const m = $('ckMore'), open = m.hidden; m.hidden = !open; $('ckInfo').setAttribute('aria-expanded', open); $('ckInfo').textContent = open ? 'Hide info' : 'See info here'; };
 if (!choice) setTimeout(() => ck.classList.add('show'), 2500);
 
 /* forms: Base44 will save these – for now they just confirm */
