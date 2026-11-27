@@ -727,6 +727,12 @@ $('ckInfo').onclick = () => { const m = $('ckMore'), open = m.hidden; m.hidden =
 if (!choice) setTimeout(() => ck.classList.add('show'), 2500);
 
 
+
+/* Clarity custom events (show up as API events in Clarity) */
+const track = (name, tags) => { try { window.clarity('event', name); if (tags) for (const k in tags) window.clarity('set', k, tags[k]); } catch (e) {} };
+document.querySelector('.shopnow').addEventListener('click', () => track('shop_now_click'));
+document.querySelector('#endcta a').addEventListener('click', () => track('shop_regrip_click'));
+
 /* ===== shop: colour picker + cart (checkout not live yet) ===== */
 const stage = $('stage'), swWrap = $('sw');
 let colour = 0, qty = 1, cart = [];
@@ -789,11 +795,12 @@ $('addBtn').onclick = () => {
   const ex = cart.find(l => l.c === colour);
   if (ex) ex.q = Math.min(20, ex.q + qty); else cart.push({c: colour, q: qty});
   renderCart(true);
+  track('add_to_cart', {tape_colour: CONFIG.colours[colour][0]});
   const b = $('addBtn'); b.textContent = 'Added ✓'; b.classList.add('done');
   setTimeout(() => { b.textContent = 'Add to cart'; b.classList.remove('done'); }, 1400);
   setTimeout(openCart, 350);
 };
-$('checkoutBtn').onclick = () => { $('soon').hidden = false; $('checkoutBtn').hidden = true; };
+$('checkoutBtn').onclick = () => { track('checkout_click'); $('soon').hidden = false; $('checkoutBtn').hidden = true; };
 renderCart();
 
 /* forms: sent to the team's inbox via FormSubmit (the first submission triggers a one-time activation email) */
