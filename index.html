@@ -61,7 +61,7 @@ nav .links a{text-decoration:none;opacity:.85}nav .links a:hover{opacity:1;color
 .ov .hit{pointer-events:auto}
 .hl{position:absolute;top:29%;font-size:clamp(56px,9vw,164px);white-space:nowrap;will-change:transform,opacity}
 .hl.l{left:4vw}.hl.r{right:4vw}
-.shopnow{--r:max(25.6vh,14.4vw);--s:136px;--d:calc(var(--r) + var(--s) / 2 + 14px);position:absolute;left:calc(50% + var(--d) * .82);top:calc(58% + var(--d) * .57);width:var(--s);height:var(--s);translate:-50% -50%;border-radius:50%;display:grid;place-items:center;text-decoration:none;color:var(--ink);background:rgba(14,14,16,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)}
+.shopnow{z-index:2;--r:max(25.6vh,14.4vw);--s:136px;--d:calc(var(--r) + var(--s) / 2 + 14px);position:absolute;left:calc(50% + var(--d) * .82);top:calc(58% + var(--d) * .57);width:var(--s);height:var(--s);translate:-50% -50%;border-radius:50%;display:grid;place-items:center;text-decoration:none;color:var(--ink);background:rgba(14,14,16,.62);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.14)}
 .shopnow .ring{position:absolute;inset:0;width:100%;height:100%;animation:spin 14s linear infinite;overflow:visible}
 .shopnow .ring text{font:600 10px Inter,sans-serif;fill:#fff}
 .shopnow .core{width:58%;height:58%;border-radius:50%;background:var(--lime);color:#111;display:grid;place-items:center;box-shadow:0 0 0 6px rgba(219,254,100,.14),0 14px 40px rgba(0,0,0,.55);transition:transform .35s cubic-bezier(.3,1.4,.5,1),box-shadow .35s}
@@ -295,6 +295,7 @@ footer small .linkbtn{margin-left:10px}
   .team{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{height:210px}.card .av{width:64px;height:64px;font-size:26px}
 }
 @media(max-height:720px) and (min-width:761px){.orb.o3{display:none}}
+@media(min-width:761px) and (max-width:1180px){.orb.o3{display:none}.orb.o2{width:150px;height:150px;left:max(5vw,24px);right:auto;top:12%;padding:0;gap:2px}.orb.o2 b{font-size:36px}.orb.o2 span{font-size:12px}.orb.o2 .dots{display:none}}
 @media(prefers-reduced-motion:reduce){
   .lockup>*{opacity:1;transform:none}
   .flow .track b:nth-child(1){left:10%}.flow .track b:nth-child(2){left:35%}.flow .track b:nth-child(3){left:60%}.flow .track b:nth-child(4){left:85%}
@@ -588,20 +589,38 @@ for (let i = 0; i < N; i++) {
 }
 const ready = i => imgs[i] && imgs[i].complete && imgs[i].naturalWidth;
 function pick(i) { for (let d = 0; d < N; d++) { if (ready(i - d)) return imgs[i - d]; if (ready(i + d)) return imgs[i + d]; } return null; }
-function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; drawn = -1; }
+function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
+/* where the video sits; shared by the canvas and the Shop now button */
+function geom(W, H) {
+  const ar = 16 / 9, portrait = W / H < 1;
+  let dw, dh, y;
+  if (portrait) { dw = W * 1.9; dh = dw / ar; y = H * 0.45 - dh * 0.46; }
+  else { dh = Math.max(H * 1.06, W / ar * 0.92); dw = dh * ar; y = H * 0.56 - dh * 0.46; }
+  return {x: (W - dw) / 2, y, dw, dh, portrait, bx: W / 2, by: y + dh * 0.48, br: dh * 0.236};
+}
 function draw(f) {
   const W = cv.width, H = cv.height, im = pick(f), bg = '#0e0e10';
   cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
   if (!im) return;
-  const ar = 16 / 9, portrait = W / H < 1;
-  let dw, dh, y;
-  if (portrait) { dw = W * 1.9; dh = dw / ar; y = H * 0.45 - dh * 0.46; }
-  else { dh = Math.max(H, W / ar) * 1.06; dw = dh * ar; y = H * 0.57 - dh * 0.46; }
-  const x = (W - dw) / 2;
+  const {x, y, dw, dh} = geom(W, H);
   cx.drawImage(im, x, y, dw, dh);
-  const fade = (y0, y1) => { const g = cx.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, bg); g.addColorStop(1, 'rgba(14,14,16,0)'); cx.fillStyle = g; cx.fillRect(0, Math.min(y0, y1), W, Math.abs(y1 - y0)); };
-  if (y > 0) fade(y, y + dh * 0.18);
-  if (y + dh < H) fade(y + dh, y + dh * 0.8);
+  const grad = (x0, y0, x1, y1) => { const g = cx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, bg); g.addColorStop(1, 'rgba(14,14,16,0)'); return g; };
+  if (y > 0) { cx.fillStyle = grad(0, y, 0, y + dh * 0.18); cx.fillRect(0, y, W, dh * 0.18); }
+  if (y + dh < H) { cx.fillStyle = grad(0, y + dh, 0, y + dh * 0.8); cx.fillRect(0, y + dh * 0.8, W, dh * 0.2); }
+  if (x > 0) {
+    cx.fillStyle = grad(x, 0, x + dw * 0.12, 0); cx.fillRect(x, 0, dw * 0.12, H);
+    cx.fillStyle = grad(x + dw, 0, x + dw * 0.88, 0); cx.fillRect(x + dw * 0.88, 0, dw * 0.12, H);
+  }
+}
+/* park the Shop now button just off the ball's lower-right edge, and keep the subline under the ball */
+function placeHero() {
+  const W = cv.clientWidth, H = cv.clientHeight, g = geom(W, H), btn = document.querySelector('.shopnow'), sub = document.querySelector('.sub');
+  if (g.portrait) { btn.style.left = btn.style.top = sub.style.top = sub.style.bottom = ''; return; }
+  const s = btn.offsetWidth || 136, d = g.br + s / 2 + 18, a = 22 * Math.PI / 180;
+  btn.style.left = Math.min(g.bx + d * Math.cos(a), W - s / 2 - 16) + 'px';
+  btn.style.top = (g.by + d * Math.sin(a)) + 'px';
+  sub.style.bottom = 'auto';
+  sub.style.top = Math.min(g.by + g.br + 22, H - 96) + 'px';
 }
 const $ = id => document.getElementById(id);
 const ov = $('ov'), hlL = $('hlL'), hlR = $('hlR'), bits = $('heroBits'), caps = [$('cap1'), $('cap2'), $('cap3')], endcta = $('endcta');
