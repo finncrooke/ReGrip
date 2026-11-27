@@ -849,10 +849,12 @@ const payloads = {
     try {
       const r = await fetch(FORM_TO, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
         body: JSON.stringify({...payloads[id](), _template: 'table', _captcha: 'false'})});
-      if (!r.ok) throw new Error(r.status);
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       fm.classList.add('sent'); fm.reset();
     } catch (x) {
-      err.textContent = "Sorry, that didn't send. Please try again, or message us on Instagram @regripuk."; err.hidden = false;
+      console.warn('Form send failed:', x.message);
+      err.textContent = /activat/i.test(x.message) ? "Nearly there: this form is waiting to be activated by the REGRIP team. Please try again soon, or message us on Instagram @regripuk." : "Sorry, that didn't send. Please try again, or message us on Instagram @regripuk."; err.hidden = false;
     } finally { btn.disabled = false; btn.textContent = label; }
   });
   fm.addEventListener('input', e => e.target.style.outline = '');
