@@ -4,6 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>REGRIP – Get a Grip</title>
+<meta name="description" content="REGRIP turns dead padel balls into grip rolls. Recycled rubber with yellow felt flecks, finished with GET A GRIP tape. A Young Enterprise student company from Cheltenham.">
+<meta name="theme-color" content="#0e0e10">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="REGRIP – Get a Grip">
+<meta property="og:description" content="Dead padel balls, turned into grip rolls. Recycled rubber, GET A GRIP tape, made in Cheltenham.">
+<meta property="og:image" content="https://regrip-alpha.vercel.app/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://regrip-alpha.vercel.app/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://regrip-alpha.vercel.app/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@1,800;1,900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -246,7 +258,10 @@ footer small{color:var(--mute)}
 .cookie.show{display:block;animation:fade .4s both}
 .cookie p{font-size:15px;color:var(--mute)}
 .cookie p b{color:var(--ink);margin-right:6px}
-.cookie .linkbtn{color:var(--lime);font-size:15px}
+.cookie .fnote{font-size:13px;color:var(--mute);margin:0}.fnote a,.ckmore a{color:var(--lime)}
+.ferr{margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,120,100,.12);color:#ffb3a6;font-size:14px}
+form{position:relative}
+.linkbtn{color:var(--lime);font-size:15px}
 .cookie .ckmore{margin-top:10px;font-size:14px}
 .cookie .row2{display:flex;gap:10px;margin-top:14px}
 .cookie .btn{flex:1;min-height:46px;padding:0 18px}
@@ -488,7 +503,9 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
         <form id="interest" novalidate data-clarity-mask="true">
           <div class="fl"><label for="iName">Name</label><input type="text" id="iName" required autocomplete="name"></div>
           <div class="fl"><label for="iEmail">Email</label><input type="email" id="iEmail" required autocomplete="email"></div>
+          <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
           <button class="btn" type="submit">Tell me when it opens</button>
+          <p class="fnote">We only use your details to tell you when ordering opens. <a href="privacy.html">Privacy</a></p>
           <p class="ok" role="status">Thanks, you're on the list.</p>
         </form>
       </div>
@@ -512,7 +529,9 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
       </div>
       <div class="fl"><label for="dBalls">Roughly how many balls?</label>
         <select id="dBalls"><option>Under 100</option><option>100–500</option><option>500–1,000</option><option>Over 1,000</option></select></div>
+      <input type="text" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <button class="btn" type="submit">Arrange a collection</button>
+      <p class="fnote">We only use your details to arrange the collection. <a href="privacy.html">Privacy</a></p>
       <p class="ok" role="status">Thanks – we'll email you to arrange a collection.</p>
     </form>
   </div>
@@ -523,13 +542,13 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
     <img src="logo.png" alt="REGRIP">
     <p class="disp" style="font-size:28px">GET A <span class="lime">GRIP.</span></p>
     <div class="soc"><a class="sico" href="https://www.instagram.com/regripuk" target="_blank" rel="noopener" aria-label="REGRIP on Instagram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4.2"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor" stroke="none"/></svg></a><a class="sico" href="https://www.tiktok.com/@regripuk" target="_blank" rel="noopener" aria-label="REGRIP on TikTok"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.53.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a><span class="handle">@regripuk</span></div>
-    <small style="flex-basis:100%">REGRIP, operating as if a branch of Young Enterprise. © 2026 REGRIP. <button class="linkbtn" id="ckOpen">Cookie settings</button></small>
+    <small style="flex-basis:100%">REGRIP, operating as if a branch of Young Enterprise. © 2026 REGRIP. <button class="linkbtn" id="ckOpen">Cookie settings</button> <a class="linkbtn" href="privacy.html">Privacy</a></small>
   </div>
 </footer>
 
 <div class="cookie" id="cookie" role="dialog" aria-live="polite" aria-label="Cookie choice">
   <p><b>Accept cookies?</b> <button class="linkbtn" id="ckInfo" aria-expanded="false" aria-controls="ckMore">See info here</button></p>
-  <p class="ckmore" id="ckMore" hidden>We use Microsoft Clarity to see how people use this site, including anonymous recordings of visits, so we can make it better. Nothing you type into our forms is recorded, and nothing is shared with advertisers. You can change your choice any time with "Cookie settings" at the bottom of the page.</p>
+  <p class="ckmore" id="ckMore" hidden>We use Microsoft Clarity to see how people use this site, including anonymous recordings of visits, so we can make it better. Nothing you type into our forms is recorded, and nothing is shared with advertisers. You can change your choice any time with "Cookie settings" at the bottom of the page. <a href="privacy.html">Full privacy notice</a></p>
   <div class="row2"><button class="btn ghost" id="ckNo">Decline</button><button class="btn" id="ckYes">Accept</button></div>
 </div>
 
@@ -777,14 +796,38 @@ $('addBtn').onclick = () => {
 $('checkoutBtn').onclick = () => { $('soon').hidden = false; $('checkoutBtn').hidden = true; };
 renderCart();
 
-/* forms: Base44 will save these – for now they just confirm */
+/* forms: sent to the team's inbox via FormSubmit (the first submission triggers a one-time activation email) */
+const FORM_TO = 'https://formsubmit.co/ajax/finncrooke@icloud.com';
+const v = id => $(id).value.trim();
+const payloads = {
+  interest: () => ({
+    _subject: 'REGRIP: new checkout sign-up',
+    Name: v('iName'), email: v('iEmail'),
+    Cart: cart.map(l => `${l.q} x ${CONFIG.colours[l.c][0]} tape`).join(', ') || 'Empty',
+    'Cart value': money(cart.reduce((a, l) => a + l.q, 0) * CONFIG.priceNum)
+  }),
+  donateForm: () => ({
+    _subject: 'REGRIP: ball donation from ' + v('dClub'),
+    Club: v('dClub'), 'Contact name': v('dName'), email: v('dEmail'), 'Rough number of balls': $('dBalls').value
+  })
+};
 ['interest', 'donateForm'].forEach(id => {
-  const fm = $(id);
-  fm.addEventListener('submit', e => {
+  const fm = $(id), btn = fm.querySelector('button[type=submit]'), label = btn.textContent;
+  const err = document.createElement('p'); err.className = 'ferr'; err.setAttribute('role', 'alert'); err.hidden = true; fm.appendChild(err);
+  fm.addEventListener('submit', async e => {
     e.preventDefault();
     const bad = [...fm.querySelectorAll('[required]')].find(x => !x.value.trim() || (x.type === 'email' && !/^\S+@\S+\.\S+$/.test(x.value)));
     if (bad) { bad.focus(); bad.style.outline = '2px solid #ff8a6b'; return; }
-    fm.classList.add('sent'); fm.reset();
+    if (fm.querySelector('[name=_honey]') && fm.querySelector('[name=_honey]').value) return;
+    err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+    try {
+      const r = await fetch(FORM_TO, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+        body: JSON.stringify({...payloads[id](), _template: 'table', _captcha: 'false'})});
+      if (!r.ok) throw new Error(r.status);
+      fm.classList.add('sent'); fm.reset();
+    } catch (x) {
+      err.textContent = "Sorry, that didn't send. Please try again, or message us on Instagram @regripuk."; err.hidden = false;
+    } finally { btn.disabled = false; btn.textContent = label; }
   });
   fm.addEventListener('input', e => e.target.style.outline = '');
 });
