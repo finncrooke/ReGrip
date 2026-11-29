@@ -270,6 +270,7 @@ footer small{color:var(--mute)}
 .cookie p{font-size:15px;color:var(--mute)}
 .cookie p b{color:var(--ink);margin-right:6px}
 .cookie .fnote{font-size:13px;color:var(--mute);margin:0}.fnote a,.ckmore a{color:var(--lime)}
+.btn:disabled{opacity:.75;cursor:wait}
 .ferr{margin:0;padding:12px 14px;border-radius:14px;background:rgba(255,120,100,.12);color:#ffb3a6;font-size:14px}
 form{position:relative}
 .linkbtn{color:var(--lime);font-size:15px}
@@ -874,8 +875,11 @@ function celebrate(fm, id) {
     if (bad) { bad.focus(); bad.style.outline = '2px solid #ff8a6b'; return; }
     if (fm.querySelector('[name=_honey]') && fm.querySelector('[name=_honey]').value) return;
     err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
+    /* FormSubmit can take 15-30 seconds, so keep people informed and give up after 60s */
+    const slow = setTimeout(() => { btn.textContent = 'Still sending, nearly there…'; }, 4000);
+    const ctrl = new AbortController(), cut = setTimeout(() => ctrl.abort(), 60000);
     try {
-      const r = await fetch(FORM_TO, {method: 'POST', headers: {'Content-Type': 'application/json', Accept: 'application/json'},
+      const r = await fetch(FORM_TO, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
         body: JSON.stringify({...payloads[id](), _template: 'table', _captcha: 'false'})});
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
@@ -883,7 +887,7 @@ function celebrate(fm, id) {
     } catch (x) {
       console.warn('Form send failed:', x.message);
       err.textContent = /activat/i.test(x.message) ? "Nearly there: this form is waiting to be activated by the REGRIP team. Please try again soon, or message us on Instagram @regripuk." : "Sorry, that didn't send. Please try again, or message us on Instagram @regripuk."; err.hidden = false;
-    } finally { btn.disabled = false; btn.textContent = label; }
+    } finally { clearTimeout(slow); clearTimeout(cut); btn.disabled = false; btn.textContent = label; }
   });
   fm.addEventListener('input', e => e.target.style.outline = '');
 });
