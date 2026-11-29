@@ -833,18 +833,19 @@ $('addBtn').onclick = () => {
 $('checkoutBtn').onclick = () => { track('checkout_click'); $('soon').hidden = false; $('checkoutBtn').hidden = true; };
 renderCart();
 
-/* forms: sent to the team's inbox via FormSubmit (the first submission triggers a one-time activation email) */
-const FORM_TO = 'https://formsubmit.co/ajax/2a0c2ebb538db0a6a3c2f5e57591b636';
+/* forms: sent to the team's inbox via Web3Forms (the access key is public by design) */
+const FORM_TO = 'https://api.web3forms.com/submit';
+const FORM_KEY = '8cb01bad-158b-4ab3-95cd-4a6537cc8892';
 const v = id => $(id).value.trim();
 const payloads = {
   interest: () => ({
-    _subject: 'REGRIP: new checkout sign-up',
+    subject: 'REGRIP: new checkout sign-up',
     Name: v('iName'), email: v('iEmail'),
     Cart: cart.map(l => `${l.q} x ${CONFIG.colours[l.c][0]} tape`).join(', ') || 'Empty',
     'Cart value': money(cart.reduce((a, l) => a + l.q, 0) * CONFIG.priceNum)
   }),
   donateForm: () => ({
-    _subject: 'REGRIP: ball donation from ' + v('dClub'),
+    subject: 'REGRIP: ball donation from ' + v('dClub'),
     Club: v('dClub'), 'Contact name': v('dName'), email: v('dEmail'), 'Rough number of balls': $('dBalls').value
   })
 };
@@ -875,12 +876,12 @@ function celebrate(fm, id) {
     if (bad) { bad.focus(); bad.style.outline = '2px solid #ff8a6b'; return; }
     if (fm.querySelector('[name=_honey]') && fm.querySelector('[name=_honey]').value) return;
     err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
-    /* FormSubmit can take 15-30 seconds, so keep people informed and give up after 60s */
+    /* keep people informed if sending is slow, and give up after 60s */
     const slow = setTimeout(() => { btn.textContent = 'Still sending, nearly there…'; }, 4000);
     const ctrl = new AbortController(), cut = setTimeout(() => ctrl.abort(), 60000);
     try {
       const r = await fetch(FORM_TO, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({...payloads[id](), _template: 'table', _captcha: 'false'})});
+        body: JSON.stringify({access_key: FORM_KEY, from_name: 'REGRIP website', ...payloads[id]()})});
       const j = await r.json().catch(() => ({}));
       if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
       fm.classList.add('sent'); fm.reset(); celebrate(fm, id); track(id === 'interest' ? 'checkout_signup' : 'ball_donation');
