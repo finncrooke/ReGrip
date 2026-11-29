@@ -175,13 +175,21 @@ input:focus,select:focus{outline:2px solid var(--lime);outline-offset:0;border-c
 .done{position:absolute;inset:0;z-index:3;border-radius:inherit;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;overflow:hidden;animation:fade .25s both}
 .cart .done{background:#151517;inset:-10px -4px}
 .done .ballwrap{position:relative;width:84px;height:84px;margin-bottom:8px}
-.done svg{width:84px;height:84px;display:block;animation:drop .9s cubic-bezier(.3,.7,.4,1) both}
-.done .chk{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .45s .75s ease-out forwards}
-.done h3{font-size:26px;animation:up .5s .55s both}
-.done p{color:var(--mute);max-width:30ch;animation:up .5s .65s both}
-.done .again{background:none;border:0;color:var(--lime);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;margin-top:6px;min-height:40px;animation:up .5s .8s both}
-.done .bits i{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:burst .9s .5s cubic-bezier(.2,.8,.3,1) forwards}
-@keyframes drop{0%{transform:translateY(-140px) scale(.7);opacity:0}45%{opacity:1}60%{transform:translateY(0) scale(1.08,.86)}75%{transform:translateY(-16px) scale(.97,1.04)}88%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+.done .zoom{position:relative;width:84px;height:84px;animation:zoomin .85s cubic-bezier(.15,.75,.25,1) both}
+.done svg{position:relative;width:84px;height:84px;display:block;overflow:visible;animation:squash .35s .8s ease-out both}
+.done .spin{transform-origin:42px 42px;animation:roll .85s cubic-bezier(.15,.75,.25,1) both}
+.done .streaks{position:absolute;transform-origin:right;right:58px;top:14px;width:170px;height:56px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;animation:streak .5s .75s ease-in forwards}
+.done .streaks i{display:block;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#DBFE64)}
+.done .streaks i:nth-child(1){width:55%}.done .streaks i:nth-child(2){width:85%}.done .streaks i:nth-child(3){width:100%}.done .streaks i:nth-child(4){width:75%}.done .streaks i:nth-child(5){width:45%}
+.done .chk{stroke-dasharray:60;stroke-dashoffset:60;animation:draw .4s 1s ease-out forwards}
+.done h3{font-size:26px;animation:up .5s .9s both}
+.done p{color:var(--mute);max-width:30ch;animation:up .5s 1s both}
+.done .again{background:none;border:0;color:var(--lime);font:600 14px Inter,sans-serif;text-decoration:underline;cursor:pointer;margin-top:6px;min-height:40px;animation:up .5s 1.15s both}
+.done .bits i{position:absolute;left:50%;top:50%;width:var(--s);height:var(--s);border-radius:50%;background:var(--c);opacity:0;animation:burst .9s .78s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes zoomin{from{transform:translateX(-240px)}}
+@keyframes roll{from{transform:rotate(-900deg)}}
+@keyframes squash{0%{transform:none}35%{transform:scale(1.12,.88)}70%{transform:scale(.96,1.04)}100%{transform:none}}
+@keyframes streak{to{transform:scaleX(0);opacity:0}}
 @keyframes draw{to{stroke-dashoffset:0}}
 @keyframes up{from{opacity:0;transform:translateY(12px)}}
 @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
@@ -862,33 +870,40 @@ function celebrate(fm, id) {
     const a = (i / 16) * Math.PI * 2 + Math.random() * .4, r = 60 + Math.random() * 70;
     return `<i style="--dx:${(Math.cos(a) * r).toFixed(0)}px;--dy:${(Math.sin(a) * r).toFixed(0)}px;--s:${(4 + Math.random() * 6).toFixed(0)}px;--c:${cols[i % 4]}"></i>`;
   }).join('');
-  d.innerHTML = `<div class="ballwrap"><div class="bits" aria-hidden="true">${bits}</div><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="38" fill="#DBFE64"/><path d="M12 22c11 8 11 32 0 40M72 22c-11 8-11 32 0 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85"/><path class="chk" d="M27 43l10 10 21-22" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3></h3><p></p>${id === 'donateForm' ? '<button type="button" class="again">Send another</button>' : ''}`;
+  d.innerHTML = `<div class="ballwrap"><div class="bits" aria-hidden="true">${bits}</div><div class="zoom"><span class="streaks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span><svg viewBox="0 0 84 84" aria-hidden="true"><g class="spin"><circle cx="42" cy="42" r="38" fill="#DBFE64"/><path d="M12 22c11 8 11 32 0 40M72 22c-11 8-11 32 0 40" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".9"/></g><path class="chk" d="M27 43l10 10 21-22" fill="none" stroke="#111" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div><h3></h3><p></p>${id === 'donateForm' ? '<button type="button" class="again">Send another</button>' : ''}`;
   d.querySelector('h3').textContent = h; d.querySelector('p').textContent = p;
-  const again = d.querySelector('.again'); if (again) again.onclick = () => { d.remove(); fm.classList.remove('sent'); };
+  const again = d.querySelector('.again'); if (again) again.onclick = () => { d.remove(); fm.classList.remove('sent'); fm.reset(); };
   fm.appendChild(d);
 }
+/* send in the background with retries; keepalive lets it finish even if the visitor leaves */
+async function deliver(body) {
+  for (let i = 0; i < 3; i++) {
+    try {
+      const r = await fetch(FORM_TO, {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body});
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && String(j.success) === 'true') return true;
+      console.warn('Form send failed:', j.message || r.status);
+    } catch (x) { console.warn('Form send failed:', x.message); }
+    await new Promise(r => setTimeout(r, 1500 * (i + 1)));
+  }
+  return false;
+}
 ['interest', 'donateForm'].forEach(id => {
-  const fm = $(id), btn = fm.querySelector('button[type=submit]'), label = btn.textContent;
+  const fm = $(id);
   const err = document.createElement('p'); err.className = 'ferr'; err.setAttribute('role', 'alert'); err.hidden = true; fm.appendChild(err);
   fm.addEventListener('submit', async e => {
     e.preventDefault();
     const bad = [...fm.querySelectorAll('[required]')].find(x => !x.value.trim() || (x.type === 'email' && !/^\S+@\S+\.\S+$/.test(x.value)));
     if (bad) { bad.focus(); bad.style.outline = '2px solid #ff8a6b'; return; }
     if (fm.querySelector('[name=_honey]') && fm.querySelector('[name=_honey]').value) return;
-    err.hidden = true; btn.disabled = true; btn.textContent = 'Sending…';
-    /* keep people informed if sending is slow, and give up after 60s */
-    const slow = setTimeout(() => { btn.textContent = 'Still sending, nearly there…'; }, 4000);
-    const ctrl = new AbortController(), cut = setTimeout(() => ctrl.abort(), 60000);
-    try {
-      const r = await fetch(FORM_TO, {method: 'POST', signal: ctrl.signal, headers: {'Content-Type': 'application/json', Accept: 'application/json'},
-        body: JSON.stringify({access_key: FORM_KEY, from_name: 'REGRIP website', ...payloads[id]()})});
-      const j = await r.json().catch(() => ({}));
-      if (!r.ok || String(j.success) !== 'true') throw new Error(j.message || r.status);
-      fm.classList.add('sent'); fm.reset(); celebrate(fm, id); track(id === 'interest' ? 'checkout_signup' : 'ball_donation');
-    } catch (x) {
-      console.warn('Form send failed:', x.message);
-      err.textContent = /activat/i.test(x.message) ? "Nearly there: this form is waiting to be activated by the REGRIP team. Please try again soon, or message us on Instagram @regripuk." : "Sorry, that didn't send. Please try again, or message us on Instagram @regripuk."; err.hidden = false;
-    } finally { clearTimeout(slow); clearTimeout(cut); btn.disabled = false; btn.textContent = label; }
+    err.hidden = true;
+    const body = JSON.stringify({access_key: FORM_KEY, from_name: 'REGRIP website', ...payloads[id]()});
+    /* show the confirmation straight away, then send */
+    fm.classList.add('sent'); celebrate(fm, id);
+    if (await deliver(body)) { fm.reset(); track(id === 'interest' ? 'checkout_signup' : 'ball_donation'); return; }
+    /* all retries failed: bring the form back with their details still filled in */
+    fm.querySelector('.done')?.remove(); fm.classList.remove('sent');
+    err.textContent = "Sorry, that didn't send. Please check your connection and try again, or message us on Instagram @regripuk."; err.hidden = false;
   });
   fm.addEventListener('input', e => e.target.style.outline = '');
 });
