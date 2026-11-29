@@ -826,7 +826,11 @@ $('cartItems').onclick = e => {
   renderCart();
 };
 function openCart() { cartEl.classList.add('open'); cartEl.setAttribute('aria-hidden', 'false'); scrim.classList.add('on'); }
-function closeCart() { cartEl.classList.remove('open'); cartEl.setAttribute('aria-hidden', 'true'); scrim.classList.remove('on'); }
+function closeCart() {
+  cartEl.classList.remove('open'); cartEl.setAttribute('aria-hidden', 'true'); scrim.classList.remove('on');
+  const f = $('interest');
+  if (f.classList.contains('sent')) setTimeout(() => { f.querySelector('.done')?.remove(); f.classList.remove('sent'); $('soon').hidden = true; $('checkoutBtn').hidden = false; }, 400);
+}
 $('cartBtn').onclick = openCart; $('cartClose').onclick = closeCart; scrim.onclick = closeCart;
 addEventListener('keydown', e => { if (e.key === 'Escape') closeCart(); });
 $('addBtn').onclick = () => {
@@ -879,7 +883,9 @@ function celebrate(fm, id) {
 async function deliver(body) {
   for (let i = 0; i < 3; i++) {
     try {
-      const r = await fetch(FORM_TO, {method: 'POST', keepalive: true, headers: {'Content-Type': 'application/json', Accept: 'application/json'}, body});
+      /* FormData keeps this a "simple" request (no CORS preflight), which Safari needs for keepalive */
+      const fd = new FormData(); for (const [k, v] of Object.entries(body)) fd.append(k, v);
+      const r = await fetch(FORM_TO, {method: 'POST', keepalive: i === 0, headers: {Accept: 'application/json'}, body: fd});
       const j = await r.json().catch(() => ({}));
       if (r.ok && String(j.success) === 'true') return true;
       console.warn('Form send failed:', j.message || r.status);
@@ -897,7 +903,7 @@ async function deliver(body) {
     if (bad) { bad.focus(); bad.style.outline = '2px solid #ff8a6b'; return; }
     if (fm.querySelector('[name=_honey]') && fm.querySelector('[name=_honey]').value) return;
     err.hidden = true;
-    const body = JSON.stringify({access_key: FORM_KEY, from_name: 'REGRIP website', ...payloads[id]()});
+    const body = {access_key: FORM_KEY, from_name: 'REGRIP website', ...payloads[id]()};
     /* show the confirmation straight away, then send */
     fm.classList.add('sent'); celebrate(fm, id);
     if (await deliver(body)) { fm.reset(); track(id === 'interest' ? 'checkout_signup' : 'ball_donation'); return; }
