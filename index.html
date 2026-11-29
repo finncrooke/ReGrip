@@ -88,7 +88,7 @@ nav .links a{text-decoration:none;opacity:.85}nav .links a:hover{opacity:1;color
 .cap h2{font-size:clamp(30px,3.6vw,48px)}
 .cap p{color:var(--mute);margin-top:10px;font-size:17px}
 .endcta{position:absolute;left:0;right:0;bottom:7%;display:flex;justify-content:center;opacity:0}
-.cue{position:absolute;left:50%;bottom:20px;translate:-50% 0;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:6px}
+.cue{position:absolute;left:50%;bottom:18px;translate:-50% 0;font-size:13px;color:var(--mute);display:flex;flex-direction:column-reverse;align-items:center;gap:8px;white-space:nowrap}
 .cue i{width:1px;height:28px;background:linear-gradient(var(--lime),transparent);animation:cue 1.6s ease-in-out infinite}
 @keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
 .intro .hl.l{animation:inL .9s .5s both cubic-bezier(.2,.8,.2,1)}
@@ -342,13 +342,13 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
           <svg class="ring" viewBox="0 0 136 136" aria-hidden="true"><defs><path id="rp" d="M68 68m-56 0a56 56 0 1 1 112 0a56 56 0 1 1 -112 0"/></defs><text><textPath href="#rp">SHOP NOW • GET A GRIP • SHOP NOW • GET A GRIP • </textPath></text></svg>
           <span class="core"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg></span>
         </a>
-        <p class="sub">Padel grips made from recycled padel balls.<small>Scroll to watch one being made</small></p>
+        <p class="sub">Padel grips made from recycled padel balls.</p>
         <div class="orbs">
           <div class="orb o1 hit"><b data-count="ballsSaved">0</b><span>balls saved from landfill</span></div>
           <div class="orb o2 hit"><b data-count="ballsPerGrip">0</b><span>balls in every grip</span><div class="dots" id="dots"></div></div>
           <div class="orb o3 hit"><span>Handmade in Cheltenham</span></div>
         </div>
-        <div class="cue"><i></i>Scroll</div>
+        <div class="cue"><i></i>Scroll to watch one being made</div>
       </div>
       <div class="cap" id="cap1"><h2>Every grip starts as a <span class="lime">dead ball.</span></h2><p>Padel balls lose their bounce in weeks, and millions end up in landfill.</p></div>
       <div class="cap" id="cap2"><h2>Crumbled into rubber, <span class="lime">felt and all.</span></h2><p>We shred the core and keep the yellow felt flecks. Nothing gets thrown away.</p></div>
@@ -623,7 +623,7 @@ function placeHero() {
   btn.style.left = Math.min(g.bx + d * Math.cos(a), W - s / 2 - 16) + 'px';
   btn.style.top = (g.by + d * Math.sin(a)) + 'px';
   sub.style.bottom = 'auto';
-  sub.style.top = Math.min(g.by + g.br + 22, H - 96) + 'px';
+  sub.style.top = Math.min(g.by + g.br + 22, H - 124) + 'px';
 }
 const $ = id => document.getElementById(id);
 const ov = $('ov'), hlL = $('hlL'), hlR = $('hlR'), bits = $('heroBits'), caps = [$('cap1'), $('cap2'), $('cap3')], endcta = $('endcta');
