@@ -127,7 +127,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 .res div{padding-bottom:6px}
 .res span{color:var(--mute)}
 
-.steps{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:16px;margin-top:48px;position:relative}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px;margin-top:48px;position:relative}
 .steps::before{content:"";position:absolute;left:0;right:0;top:44px;height:2px;background:linear-gradient(90deg,var(--lime),rgba(219,254,100,.1))}
 .step{position:relative;transition-delay:calc(var(--i)*90ms)}
 .step .ic{width:88px;height:88px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;margin-bottom:18px}
@@ -197,6 +197,8 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 @keyframes burst{0%{opacity:1;transform:translate(-50%,-50%)}100%{opacity:0;transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy)))}}
 .stage{position:relative;border-radius:28px;background:radial-gradient(70% 60% at 50% 45%,rgba(219,254,100,.10),transparent 70%),#141416;border:1px solid var(--line);overflow:hidden}
 .stage svg{display:block;width:100%;height:auto}
+.stage.photo{background:#b9b7b8}
+.stage.photo img{display:block;width:100%;height:auto;max-height:640px;object-fit:cover;object-position:50% 40%}
 .stage .rc{fill:var(--c);transition:fill .45s ease}
 .stage .tp{fill:var(--t);transition:fill .45s ease}
 .stage .tt{fill:var(--tt);font:italic 900 15px Archivo,sans-serif;letter-spacing:.04em}
@@ -231,6 +233,7 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 #cartItems{flex:1 0 auto}
 [hidden]{display:none!important}
 .ci{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.ci .thumb{width:44px;height:44px;border-radius:12px;object-fit:cover;object-position:50% 45%;background:#b9b7b8}
 .ci .dot{width:44px;height:44px;border-radius:50%;background:linear-gradient(90deg,#1c1c1c 0 38%,var(--c) 38% 62%,#1c1c1c 62%);box-shadow:inset 0 -4px 8px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.15)}
 .ci .nm{font-weight:600}.ci .nm small{display:block;color:var(--mute);font-weight:400}
 .ci .qty{height:38px;margin-top:6px;width:max-content}.ci .qty button{width:34px;font-size:18px}
@@ -395,8 +398,8 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
         </div>
       </div>
       <div class="cap" id="cap1"><h2>Every grip starts as a <span class="lime">dead ball.</span></h2><p>Padel balls lose their bounce in weeks, and millions end up in landfill.</p></div>
-      <div class="cap" id="cap2"><h2>Crumbled into rubber, <span class="lime">felt and all.</span></h2><p>We shred the core and keep the yellow felt flecks. Nothing gets thrown away.</p></div>
-      <div class="cap" id="cap3"><h2>Bound, cured and <span class="lime">wrapped.</span></h2><p>Natural latex binds the crumb into a grippy, speckled finish.</p></div>
+      <div class="cap" id="cap2"><h2>Crumbled into rubber, <span class="lime">felt and all.</span></h2><p>We shred the whole ball ourselves. Nothing gets thrown away.</p></div>
+      <div class="cap" id="cap3"><h2>Moulded, cured and <span class="lime">wrapped.</span></h2><p>Natural latex binds the crumb into a grippy, speckled finish.</p></div>
       <div class="endcta" id="endcta"><a class="btn hit" href="#shop">Shop REGRIP</a></div>
     </div>
   </div>
@@ -482,53 +485,13 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
   <div class="wrap">
     <h2 class="rv">The <span class="lime">REGRIP</span> grip roll.</h2>
     <div class="shop">
-      <div class="stage rv" data-clarity-unmask="true" id="stage" style="--c:#1c1c1c;--t:#DBFE64;--tt:#111111">
-        <svg viewBox="0 0 600 440" role="img" aria-labelledby="rollAlt">
-          <title id="rollAlt">A REGRIP grip roll with GET A GRIP finishing tape</title>
-          <defs>
-            <pattern id="fleck" width="46" height="46" patternUnits="userSpaceOnUse">
-              <circle cx="6" cy="9" r="1.6" fill="#E9F56A"/><circle cx="27" cy="4" r="1.1" fill="#E9F56A"/><circle cx="38" cy="22" r="1.7" fill="#E9F56A"/>
-              <circle cx="15" cy="30" r="1.2" fill="#E9F56A"/><circle cx="31" cy="39" r="1.5" fill="#E9F56A"/><circle cx="4" cy="42" r="1" fill="#E9F56A"/>
-            </pattern>
-            <linearGradient id="shadeV" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset=".35" stop-color="#fff" stop-opacity="0"/>
-              <stop offset=".7" stop-color="#000" stop-opacity=".1"/><stop offset="1" stop-color="#000" stop-opacity=".45"/>
-            </linearGradient>
-            <radialGradient id="faceG" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#000" stop-opacity=".25"/></radialGradient>
-            <path id="tapeV" d="M322 90 V312"/>
-            <path id="tapeH" d="M478 345 L560 349"/>
-          </defs>
-          <ellipse cx="330" cy="372" rx="250" ry="22" fill="#000" opacity=".45"/>
-          <!-- unrolled tail -->
-          <path class="rc" d="M250 318 L560 334 L560 364 L240 350 Z"/>
-          <path d="M250 318 L560 334 L560 364 L240 350 Z" fill="url(#fleck)" opacity=".8"/>
-          <path d="M250 318 L560 334 L560 364 L240 350 Z" fill="url(#shadeV)"/>
-          <path class="tp" d="M478 330 L520 332 L520 362 L478 360 Z"/>
-          <!-- roll body -->
-          <path class="rc" d="M210 80 L380 80 A70 120 0 0 1 380 320 L210 320 Z"/>
-          <path d="M210 80 L380 80 A70 120 0 0 1 380 320 L210 320 Z" fill="url(#fleck)" opacity=".8"/>
-          <path d="M210 80 L380 80 A70 120 0 0 1 380 320 L210 320 Z" fill="url(#shadeV)"/>
-          <rect class="tp" x="302" y="80" width="40" height="240"/>
-          <rect x="302" y="80" width="40" height="240" fill="url(#shadeV)"/>
-          <text class="tt" font-size="15"><textPath href="#tapeV" textLength="222" lengthAdjust="spacing">GET A GRIP • GET A GRIP • GET A</textPath></text>
-          <!-- end face with spiral layers and core -->
-          <ellipse class="rc" cx="210" cy="200" rx="70" ry="120"/>
-          <ellipse cx="210" cy="200" rx="70" ry="120" fill="url(#fleck)" opacity=".8"/>
-          <ellipse cx="210" cy="200" rx="70" ry="120" fill="url(#faceG)"/>
-          <g fill="none" stroke="#000" stroke-opacity=".28" stroke-width="1.4">
-            <ellipse cx="210" cy="200" rx="60" ry="103"/><ellipse cx="210" cy="200" rx="50" ry="86"/><ellipse cx="210" cy="200" rx="41" ry="70"/><ellipse cx="210" cy="200" rx="33" ry="56"/>
-          </g>
-          <ellipse cx="210" cy="200" rx="26" ry="44" fill="#c9a46c"/>
-          <ellipse cx="212" cy="200" rx="18" ry="32" fill="#1a1712"/>
-        </svg>
-        <span class="tag">Tape reads GET A GRIP</span>
+      <div class="stage photo rv" data-clarity-unmask="true" id="stage">
+        <img src="product.webp" alt="REGRIP grip in black with yellow felt flecks, wrapped on a padel racket handle with REGRIP finishing tape" width="1000" height="1249" loading="lazy">
       </div>
       <div class="buy rv" data-clarity-unmask="true">
         <div class="row"><h3>REGRIP Grip Roll</h3><span class="price" id="price"></span></div>
-        <p class="lead" style="font-size:16px;margin-top:8px">A roll of recycled padel-ball rubber with yellow felt flecks, bound with natural latex. Enough to regrip about 3 rackets. Every roll is the same speckled black grip; you choose the colour of the GET A GRIP finishing tape.</p>
-        <p class="pick">Tape colour: <b id="cName">Volt Lime</b></p>
-        <div class="swatches" id="sw" role="radiogroup" aria-label="Tape colour"></div>
-        <div class="addrow">
+        <p class="lead" style="font-size:16px;margin-top:8px">A roll of recycled padel-ball rubber in black with yellow felt flecks, bound with natural latex. Enough to regrip about 3 rackets.</p>
+        <div class="addrow" style="margin-top:28px">
           <div class="qty" aria-label="Quantity"><button type="button" id="qMinus" aria-label="Fewer">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="More">+</button></div>
           <button class="btn add" id="addBtn" type="button">Add to cart</button>
         </div>
@@ -609,11 +572,6 @@ const CONFIG = {
   kgPerBall: 0.057,       // weight of one padel ball in kg
   price: '£8',
   priceNum: 8,
-  colours: [
-    ['Volt Lime', '#DBFE64'], ['Chalk White', '#f2f1ea'], ['Ocean Blue', '#1f4fbf'], ['Sky Blue', '#5aa9e6'],
-    ['Ruby Red', '#c62f2f'], ['Hot Pink', '#e84d9a'], ['Sunset Orange', '#f07a24'], ['Royal Purple', '#6b3fb5'],
-    ['Forest Green', '#2f7d4a'], ['Stealth Black', '#0b0b0c']
-  ],
   tests: [ ['Stretch', 8], ['Bend', 9], ['Rub', 7], ['Damp', 8] ]
 };
 const DATA = { ballsSaved: CONFIG.ballsSaved, ballsPerGrip: CONFIG.ballsPerGrip,
@@ -746,13 +704,12 @@ $('price').textContent = CONFIG.price;
 $('flowN').textContent = fmt(CONFIG.ballsSaved) + ' balls';
 const icons = [
   '<circle cx="22" cy="22" r="13" fill="#DBFE64"/><path d="M11 16c6 4 16 4 22 0M11 28c6-4 16-4 22 0" stroke="#fff" stroke-width="2" fill="none"/>',
-  '<circle cx="20" cy="24" r="11" fill="#333"/><path d="M14 10c8-4 18 0 20 8" stroke="#DBFE64" stroke-width="4" fill="none" stroke-linecap="round"/>',
   '<path d="M8 34 22 14l14 20z" fill="#333"/><g fill="#DBFE64"><circle cx="18" cy="28" r="1.6"/><circle cx="25" cy="24" r="1.6"/><circle cx="22" cy="31" r="1.6"/></g>',
   '<path d="M22 8c6 9 10 14 10 19a10 10 0 0 1-20 0c0-5 4-10 10-19z" fill="#f3f0e2"/>',
   '<circle cx="22" cy="23" r="12" fill="none" stroke="#DBFE64" stroke-width="3"/><path d="M22 16v8l5 3" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/>',
-  '<rect x="16" y="6" width="12" height="32" rx="5" fill="#222"/><path d="M16 12l12 5M16 20l12 5M16 28l12 5" stroke="#DBFE64" stroke-width="2"/>'
-];
-const steps = [['Collect', 'Dead balls from local clubs and players.'], ['Strip', 'Felt and core are separated by hand.'], ['Shred', 'Cores are sanded into fine rubber crumb.'], ['Bind', 'Crumb is mixed with natural latex.'], ['Cure', 'Grips are shaped and left to set.'], ['Grip', 'Checked, tested and packed.']];
+  '<circle cx="22" cy="22" r="13" fill="#1c1c1c" stroke="#DBFE64" stroke-width="2"/><path d="M22 22m-3 0a3 3 0 1 1 6 0a6 6 0 1 1-12 0a9 9 0 1 1 18 0" fill="none" stroke="#DBFE64" stroke-width="2" stroke-linecap="round"/>'
+]
+const steps = [['Collect', 'Used balls from local clubs and players.'], ['Shred', 'Whole balls are shredded into rubber crumb, felt and all.'], ['Bind', 'The crumb is mixed with natural latex.'], ['Cure', 'Moulded and left to set.'], ['Roll', 'Rolled up, ready to wrap your racket.']];
 $('steps').innerHTML = steps.map(([t, d], i) => `<div class="step rv" style="--i:${i}"><div class="ic"><svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">${icons[i]}</svg></div><h3>${t}</h3><p>${d}</p></div>`).join('');
 $('lab').innerHTML = CONFIG.tests.map(([n, s]) => `<div class="bar rv"><span>${esc(n)}</span><div class="t"><i style="width:${Math.max(0, Math.min(10, +s)) * 10}%"></i></div><b>${esc(s)}/10</b></div>`).join('');
 
@@ -822,32 +779,11 @@ document.querySelector('.shopnow').addEventListener('click', () => track('shop_n
 document.querySelector('#endcta a').addEventListener('click', () => track('shop_regrip_click'));
 
 /* ===== shop: colour picker + cart (checkout not live yet) ===== */
-const stage = $('stage'), swWrap = $('sw');
+const stage = $('stage');
 let colour = 0, qty = 1, cart = [];
-try { cart = JSON.parse(localStorage.getItem('regrip-cart') || '[]').filter(l => CONFIG.colours[l.c] && l.q > 0); } catch (e) { cart = []; }
+try { const old = JSON.parse(localStorage.getItem('regrip-cart') || '[]').filter(l => l.q > 0); const q = old.reduce((a, l) => a + l.q, 0); cart = q ? [{c: 0, q: Math.min(20, q)}] : []; } catch (e) { cart = []; }
 const money = n => '£' + n.toFixed(2);
-function inkFor(hex) {
-  const n = parseInt(hex.slice(1), 16), r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-  if (r + g + b < 60) return '#DBFE64';
-  return (0.299 * r + 0.587 * g + 0.114 * b) > 150 ? '#111111' : '#FFFFFF';
-}
-function paint(i) {
-  const [name, hex] = CONFIG.colours[i];
-  stage.style.setProperty('--t', hex);
-  stage.style.setProperty('--tt', inkFor(hex));
-  $('cName').textContent = name;
-  swWrap.querySelectorAll('.sw').forEach((b, j) => { b.setAttribute('aria-checked', j === i); b.tabIndex = j === i ? 0 : -1; });
-}
-swWrap.innerHTML = CONFIG.colours.map(([n, h], i) => `<button type="button" class="sw" role="radio" aria-label="${esc(n)}" title="${esc(n)}" style="--c:${esc(h)}"><i></i></button>`).join('');
-swWrap.querySelectorAll('.sw').forEach((b, i) => {
-  b.onclick = () => { if (colour === i) return; colour = i; paint(i); stage.classList.remove('swap'); void stage.offsetWidth; stage.classList.add('swap'); };
-  b.onkeydown = e => {
-    const d = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-    if (!d) return; e.preventDefault();
-    colour = (colour + d + CONFIG.colours.length) % CONFIG.colours.length; paint(colour); swWrap.children[colour].focus();
-  };
-});
-paint(0);
+
 const setQty = v => { qty = Math.max(1, Math.min(20, v)); $('qVal').textContent = qty; };
 $('qMinus').onclick = () => setQty(qty - 1);
 $('qPlus').onclick = () => setQty(qty + 1);
@@ -860,8 +796,7 @@ function renderCart(bump) {
   badge.textContent = n; badge.classList.toggle('zero', n === 0);
   if (bump) { badge.classList.remove('pop'); void badge.offsetWidth; badge.classList.add('pop'); }
   $('cartItems').innerHTML = cart.length ? cart.map((l, i) => {
-    const [name, hex] = CONFIG.colours[l.c];
-    return `<div class="ci"><span class="dot" style="--c:${esc(hex)}"></span><div><div class="nm">Grip Roll<small>${esc(name)} tape</small></div><div class="qty"><button type="button" data-a="-" data-i="${i}" aria-label="Fewer">−</button><output>${l.q}</output><button type="button" data-a="+" data-i="${i}" aria-label="More">+</button></div></div><div class="rt"><b>${money(l.q * CONFIG.priceNum)}</b><button type="button" class="rm" data-a="x" data-i="${i}">Remove</button></div></div>`;
+    return `<div class="ci"><img class="thumb" src="product.webp" alt=""><div><div class="nm">Grip Roll<small>Black with yellow flecks</small></div><div class="qty"><button type="button" data-a="-" data-i="${i}" aria-label="Fewer">−</button><output>${l.q}</output><button type="button" data-a="+" data-i="${i}" aria-label="More">+</button></div></div><div class="rt"><b>${money(l.q * CONFIG.priceNum)}</b><button type="button" class="rm" data-a="x" data-i="${i}">Remove</button></div></div>`;
   }).join('') : '<p class="empty">Your cart is empty.</p>';
   $('cartSub').textContent = money(n * CONFIG.priceNum);
   $('checkoutBtn').disabled = !cart.length; $('checkoutBtn').style.opacity = cart.length ? 1 : .4;
@@ -887,7 +822,7 @@ $('addBtn').onclick = () => {
   const ex = cart.find(l => l.c === colour);
   if (ex) ex.q = Math.min(20, ex.q + qty); else cart.push({c: colour, q: qty});
   renderCart();
-  track('add_to_cart', {tape_colour: CONFIG.colours[colour][0]});
+  track('add_to_cart');
   openCart();
 };
 $('checkoutBtn').onclick = () => { track('checkout_click'); $('soon').hidden = false; $('checkoutBtn').hidden = true; };
@@ -901,7 +836,7 @@ const payloads = {
   interest: () => ({
     subject: 'REGRIP: new checkout sign-up',
     Name: v('iName'), email: v('iEmail'),
-    Cart: cart.map(l => `${l.q} x ${CONFIG.colours[l.c][0]} tape`).join(', ') || 'Empty',
+    Cart: cart.map(l => `${l.q} x Grip Roll`).join(', ') || 'Empty',
     'Cart value': money(cart.reduce((a, l) => a + l.q, 0) * CONFIG.priceNum)
   }),
   donateForm: () => ({
