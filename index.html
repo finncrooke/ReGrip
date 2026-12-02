@@ -593,7 +593,7 @@ for (let i = 0; i < N; i++) {
 }
 const ready = i => imgs[i] && imgs[i].complete && imgs[i].naturalWidth;
 function pick(i) { for (let d = 0; d < N; d++) { if (ready(i - d)) return imgs[i - d]; if (ready(i + d)) return imgs[i + d]; } return null; }
-function size() { const d = Math.min(devicePixelRatio || 1, 2); cv.width = cv.clientWidth * d; cv.height = cv.clientHeight * d; cx.imageSmoothingQuality = 'high'; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
+function size() { const d = Math.min(devicePixelRatio || 1, 2, 1920 / cv.clientWidth); /* frames are 1280px wide, so a bigger canvas only costs speed */ cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cx.imageSmoothingQuality = 'high'; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
 /* where the video sits; shared by the canvas and the Shop now button */
 function geom(W, H) {
   const ar = 16 / 9, portrait = W / H < 1;
@@ -639,8 +639,8 @@ function tick(now) {
   const dt = Math.min(64, now - lastT); lastT = now;
   const p = progress(); /* the scrub follows the user's own scrolling, so it stays on with reduced motion */
   let target;
-  if (reduce) { introDone = true; cur = START + p * (N - 1 - START); }
-  else if (!introDone) {
+  if (reduce && !introDone) { introDone = true; cur = START; }
+  if (!introDone) {
     const k = Math.min(1, (now - t0) / 1600);
     target = START * (1 - Math.pow(1 - k, 3));
     if (k >= 1 || p > 0.002) introDone = true;
