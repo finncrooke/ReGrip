@@ -584,16 +584,18 @@ const N = 477, START = 93, FS = N / 240; /* 60fps frames; FS converts old 30fps 
 const cv = document.getElementById('seq'), cx = cv.getContext('2d');
 const hero = document.getElementById('hero');
 const imgs = [];
+/* big landscape screens get the 1080p frames; phones keep the lighter 720p set */
+const HD = Math.max(screen.width, innerWidth) >= 1000 && innerWidth > innerHeight, DIR = HD ? 'frames-hd/' : 'frames/';
 let cur = 0, drawn = -1, introDone = false;
 for (let i = 0; i < N; i++) {
   const im = new Image();
   im.onload = () => { if (im.decode) im.decode().catch(() => {}); if (Math.abs(i - Math.round(cur)) < 3) drawn = -1; };
-  im.src = 'frames/f' + String(i + 1).padStart(3, '0') + '.webp';
+  im.src = DIR + 'f' + String(i + 1).padStart(3, '0') + '.webp';
   imgs.push(im);
 }
 const ready = i => imgs[i] && imgs[i].complete && imgs[i].naturalWidth;
 function pick(i) { for (let d = 0; d < N; d++) { if (ready(i - d)) return imgs[i - d]; if (ready(i + d)) return imgs[i + d]; } return null; }
-function size() { const d = Math.min(devicePixelRatio || 1, 2, 1920 / cv.clientWidth); /* frames are 1280px wide, so a bigger canvas only costs speed */ cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cx.imageSmoothingQuality = 'high'; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
+function size() { const d = Math.min(devicePixelRatio || 1, 2, (HD ? 2560 : 1920) / cv.clientWidth); /* past this the frames can't add detail, so a bigger canvas only costs speed */ cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cx.imageSmoothingQuality = 'high'; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
 /* where the video sits; shared by the canvas and the Shop now button */
 function geom(W, H) {
   const ar = 16 / 9, portrait = W / H < 1;
