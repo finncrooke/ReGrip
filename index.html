@@ -349,7 +349,6 @@ nav .links a{position:relative}
 @media(prefers-reduced-motion:reduce){
   .lockup>*{opacity:1;transform:none}
   .flow .track b:nth-child(1){left:10%}.flow .track b:nth-child(2){left:35%}.flow .track b:nth-child(3){left:60%}.flow .track b:nth-child(4){left:85%}
-  #hero{height:100vh}
   *{animation:none!important;transition:none!important}
   .rv{opacity:1;transform:none}
 }
@@ -638,9 +637,10 @@ const t0 = performance.now();
 let lastT = performance.now();
 function tick(now) {
   const dt = Math.min(64, now - lastT); lastT = now;
-  const p = reduce ? 0 : progress();
+  const p = progress(); /* the scrub follows the user's own scrolling, so it stays on with reduced motion */
   let target;
-  if (!introDone) {
+  if (reduce) { introDone = true; cur = START + p * (N - 1 - START); }
+  else if (!introDone) {
     const k = Math.min(1, (now - t0) / 1600);
     target = START * (1 - Math.pow(1 - k, 3));
     if (k >= 1 || p > 0.002) introDone = true;
