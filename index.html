@@ -269,6 +269,7 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 .flow .track b:nth-child(2){animation-delay:-.8s}.flow .track b:nth-child(3){animation-delay:-1.6s}.flow .track b:nth-child(4){animation-delay:-2.4s}
 @keyframes roll{from{left:-18px;transform:rotate(0)}to{left:100%;transform:rotate(900deg)}}
 .donate{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);align-items:center}
+.news{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,64px);align-items:center}
 
 footer{padding:56px max(5vw,16px) 40px;border-top:1px solid var(--line)}
 footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
@@ -319,7 +320,7 @@ nav .links a{position:relative}
 @keyframes wv{40%{transform:translateY(-8px)}}
 @media(max-width:900px){
   .steps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:36px}.steps::before{display:none}
-  .shop,.donate,.calc{grid-template-columns:minmax(0,1fr)}
+  .shop,.donate,.news,.calc{grid-template-columns:minmax(0,1fr)}
   .shop .stage{order:0}
 }
 @media(max-width:760px){
@@ -543,6 +544,25 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
       <button class="btn" type="submit">Arrange a collection</button>
       <p class="fnote">We only use your details to arrange the collection. <a href="privacy.html">Privacy</a></p>
       <p class="ok" role="status">Thanks – we'll email you to arrange a collection.</p>
+    </form>
+  </div>
+</section>
+
+<section class="band" id="news" style="background:var(--deep)">
+  <div class="wrap news">
+    <div data-clarity-unmask="true">
+      <h2>Stay in <span class="lime">the loop.</span></h2>
+      <p class="lead">Join our mailing list to hear when the shop opens, when new grips drop and how many balls we've saved.</p>
+    </div>
+    <form id="newsForm" novalidate data-clarity-mask="true">
+      <h3>Join the mailing list</h3>
+      <div class="two">
+        <div class="fl"><label for="nName">First name</label><input type="text" id="nName" required autocomplete="given-name"></div>
+        <div class="fl"><label for="nEmail">Email</label><input type="email" id="nEmail" required autocomplete="email"></div>
+      </div>
+      <input type="checkbox" name="botcheck" tabindex="-1" aria-hidden="true" style="display:none">
+      <button class="btn" type="submit">Sign me up</button>
+      <p class="fnote">No spam. Unsubscribe any time by emailing <a href="mailto:sales@ukregrip.co.uk">sales@ukregrip.co.uk</a>. <a href="privacy.html">Privacy</a></p>
     </form>
   </div>
 </section>
@@ -844,6 +864,9 @@ const payloads = {
     Cart: cart.map(l => `${l.q} x Grip Roll`).join(', ') || 'Empty',
     'Cart value': money(cart.reduce((a, l) => a + l.q, 0) * CONFIG.priceNum)
   }),
+  newsForm: () => ({
+    subject: 'REGRIP: mailing list sign-up', 'First name': v('nName'), email: v('nEmail'), Source: 'Website footer'
+  }),
   donateForm: () => ({
     subject: 'REGRIP: ball donation from ' + v('dClub'),
     Club: v('dClub'), 'Contact name': v('dName'), email: v('dEmail'), 'Rough number of balls': $('dBalls').value
@@ -851,6 +874,7 @@ const payloads = {
 };
 const DONE = {
   interest: ["You're on the list!", "We'll email you the moment checkout opens. Your cart is saved on this device."],
+  newsForm: ["You're in!", "Thanks for joining the REGRIP mailing list. Keep an eye on your inbox."],
   donateForm: ["Collection request sent!", "Thanks for keeping balls out of landfill. We'll email you to arrange a pickup."]
 };
 function celebrate(fm, id) {
@@ -882,7 +906,7 @@ async function deliver(body) {
   }
   return false;
 }
-['interest', 'donateForm'].forEach(id => {
+['interest', 'donateForm', 'newsForm'].forEach(id => {
   const fm = $(id);
   const err = document.createElement('p'); err.className = 'ferr'; err.setAttribute('role', 'alert'); err.hidden = true; fm.appendChild(err);
   fm.addEventListener('submit', async e => {
@@ -894,7 +918,7 @@ async function deliver(body) {
     const body = {access_key: FORM_KEY, from_name: 'REGRIP website', ...payloads[id]()};
     /* show the confirmation straight away, then send */
     fm.classList.add('sent'); celebrate(fm, id);
-    if (await deliver(body)) { fm.reset(); track(id === 'interest' ? 'checkout_signup' : 'ball_donation'); return; }
+    if (await deliver(body)) { fm.reset(); track({interest: 'checkout_signup', donateForm: 'ball_donation', newsForm: 'mailing_signup'}[id]); return; }
     /* all retries failed: bring the form back with their details still filled in */
     fm.querySelector('.done')?.remove(); fm.classList.remove('sent');
     err.textContent = "Sorry, that didn't send. Please check your connection and try again, or message us on Instagram @regripuk."; err.hidden = false;
