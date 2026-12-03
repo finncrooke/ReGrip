@@ -382,6 +382,8 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
 <section id="hero" data-clarity-unmask="true">
   <div class="stick" id="top">
     <canvas id="seq" aria-label="A used padel ball crumbles into rubber crumb, which wraps around a racket handle to become a REGRIP grip"></canvas>
+    <script>/* cover the poster straight away so the intro starts from black instead of flashing the ball first (the poster stays for no-JS and Clarity's page snapshots) */
+    (function(c){var x=c.getContext('2d');x.fillStyle='#0e0e10';x.fillRect(0,0,c.width,c.height)})(document.getElementById('seq'));</script>
     <div class="ov intro" id="ov">
       <h1 class="hl l" id="hlL">GET A</h1>
       <h1 class="hl r lime" id="hlR">GRIP.</h1>
@@ -606,16 +608,27 @@ const hero = document.getElementById('hero');
 const imgs = [];
 /* big landscape screens get the 1080p frames; phones keep the lighter 720p set */
 const HD = Math.max(screen.width, innerWidth) >= 1000 && innerWidth > innerHeight, DIR = HD ? 'frames-hd/' : 'frames/';
-let cur = 0, drawn = -1, introDone = false;
-for (let i = 0; i < N; i++) {
-  const im = new Image();
-  im.onload = () => { if (im.decode) im.decode().catch(() => {}); if (Math.abs(i - Math.round(cur)) < 3) drawn = -1; };
-  im.src = DIR + 'f' + String(i + 1).padStart(3, '0') + '.webp';
-  imgs.push(im);
+let cur = 0, drawn = -1, introDone = false, introAt = 0, introOK = 0;
+/* load in order with a few at a time, so the intro's frames arrive first instead of sharing bandwidth with all 477 */
+let nextLoad = 0, loading = 0;
+function pump() {
+  while (loading < 10 && nextLoad < N) {
+    const i = nextLoad++, im = new Image();
+    if (i <= START) im.fetchPriority = 'high';
+    im.onload = im.onerror = () => {
+      loading--;
+      const fin = () => { if (i <= START && im.naturalWidth) introOK++; if (Math.abs(i - Math.round(cur)) < 3) drawn = -1; };
+      if (im.naturalWidth && im.decode && i <= START) im.decode().then(fin, fin); else { if (im.decode && im.naturalWidth) im.decode().catch(() => {}); fin(); }
+      pump();
+    };
+    im.src = DIR + 'f' + String(i + 1).padStart(3, '0') + '.webp';
+    imgs[i] = im; loading++;
+  }
 }
+pump();
 const ready = i => imgs[i] && imgs[i].complete && imgs[i].naturalWidth;
 function pick(i) { for (let d = 0; d < N; d++) { if (ready(i - d)) return imgs[i - d]; if (ready(i + d)) return imgs[i + d]; } return null; }
-function size() { const d = Math.min(devicePixelRatio || 1, 2, (HD ? 2560 : 1920) / cv.clientWidth); /* past this the frames can't add detail, so a bigger canvas only costs speed */ cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cx.imageSmoothingQuality = 'high'; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
+function size() { const d = Math.min(devicePixelRatio || 1, 2, (HD ? 2560 : 1920) / cv.clientWidth); /* past this the frames can't add detail, so a bigger canvas only costs speed */ cv.width = Math.round(cv.clientWidth * d); cv.height = Math.round(cv.clientHeight * d); cx.fillStyle = '#0e0e10'; cx.fillRect(0, 0, cv.width, cv.height); /* resizing clears the canvas; keep it dark so the poster can't flash through */ cx.imageSmoothingQuality = 'high'; drawn = -1; if (typeof placeHero === 'function') placeHero(); }
 /* where the video sits; shared by the canvas and the Shop now button */
 function geom(W, H, f = 0) {
   const ar = 16 / 9, portrait = W / H < 1;
@@ -662,8 +675,14 @@ function tick(now) {
   const p = progress(); /* the scrub follows the user's own scrolling, so it stays on with reduced motion */
   let target;
   if (reduce && !introDone) { introDone = true; cur = START; }
+  /* hold the intro until all its frames are loaded and decoded, so the drop plays smoothly; after 3s, or a scroll, skip it */
+  if (!introDone && !introAt) {
+    if (introOK > START) introAt = now;
+    else if (now - t0 > 3000 || p > 0.002) { introDone = true; cur = START; }
+    else { requestAnimationFrame(tick); return; }
+  }
   if (!introDone) {
-    const k = Math.min(1, (now - t0) / 1600);
+    const k = Math.min(1, (now - introAt) / 1600);
     target = START * (1 - Math.pow(1 - k, 3));
     if (k >= 1 || p > 0.002) introDone = true;
     cur = target;
