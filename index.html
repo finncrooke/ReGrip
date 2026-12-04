@@ -609,20 +609,49 @@ const imgs = [];
 /* big landscape screens get the 1080p frames; phones keep the lighter 720p set */
 const HD = Math.max(screen.width, innerWidth) >= 1000 && innerWidth > innerHeight, DIR = HD ? 'frames-hd/' : 'frames/';
 let cur = 0, drawn = -1, introDone = false, introAt = 0, introOK = 0;
-/* load in order with a few at a time, so the intro's frames arrive first instead of sharing bandwidth with all 477 */
-let nextLoad = 0, loading = 0;
+/* Speed-adaptive loading. Phones can't reliably tell us wifi vs data (iPhones never do), so we time the intro's
+   frames instead: on a slow connection the rest switch to a light 30fps set (about 1.4 MB instead of 5-10 MB).
+   Browsers that do report a slow or data-saver connection get the light set from the start. */
+const LITE = 'frames-lite/', LN = 240, INTRO_BYTES = HD ? 1215e3 : 630e3;
+const conn = navigator.connection || {};
+let lite = !!(conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || ''));
+const fullSrc = i => DIR + 'f' + String(i + 1).padStart(3, '0') + '.webp';
+const liteQueue = from => { const q = []; for (let j = 0; j < LN; j++) { const i = Math.min(N - 1, Math.round(j * FS)); if (i >= from && q[q.length - 1]?.[0] !== i) q.push([i, LITE + 'f' + String(j + 1).padStart(3, '0') + '.webp']); } return q; };
+let queue = lite ? liteQueue(0) : Array.from({length: N}, (_, i) => [i, fullSrc(i)]);
+const introNeed = () => queue.filter(([i]) => i <= START).length;
+let introTotal = introNeed(), introNet = 0, loading = 0;
+const tLoad = performance.now();
+function goMid() { /* desktop on a so-so connection: the rest come from the 720p set instead of 1080p */
+  const from = queue.length ? queue[0][0] : N;
+  queue = queue.map(([i]) => [i, 'frames/f' + String(i + 1).padStart(3, '0') + '.webp']).filter(([i]) => i >= from);
+}
+function goLite() { /* swap what's still waiting for the light set; anything already loaded stays */
+  if (lite) return; lite = true;
+  const from = queue.length ? queue[0][0] : N;
+  queue = liteQueue(from).filter(([i]) => !imgs[i]);
+}
 function pump() {
-  while (loading < 10 && nextLoad < N) {
-    const i = nextLoad++, im = new Image();
+  while (loading < 16 && queue.length) {
+    const [i, src] = queue.shift(), im = new Image();
     if (i <= START) im.fetchPriority = 'high';
     im.onload = im.onerror = () => {
       loading--;
-      const fin = () => { if (i <= START && im.naturalWidth) introOK++; if (Math.abs(i - Math.round(cur)) < 3) drawn = -1; };
+      /* time the download only (not decoding), once the whole intro has arrived */
+      if (i <= START && im.naturalWidth && ++introNet >= introTotal && !lite) {
+          const mbps = INTRO_BYTES * 8 / ((performance.now() - tLoad) * 1000);
+          window.regripMbps = mbps;
+          /* pick the best set whose remaining frames should arrive in roughly 12s at this speed */
+          const t = mb => mb * 8 / mbps;
+          if (HD ? t(8.9) > 12 : t(4.8) > 12) { if (HD && t(4.8) <= 12) goMid(); else goLite(); }
+      }
+      const fin = () => {
+        if (i <= START && im.naturalWidth) introOK++;
+        if (Math.abs(i - Math.round(cur)) < 3) drawn = -1;
+      };
       if (im.naturalWidth && im.decode && i <= START) im.decode().then(fin, fin); else { if (im.decode && im.naturalWidth) im.decode().catch(() => {}); fin(); }
       pump();
     };
-    im.src = DIR + 'f' + String(i + 1).padStart(3, '0') + '.webp';
-    imgs[i] = im; loading++;
+    im.src = src; imgs[i] = im; loading++;
   }
 }
 pump();
@@ -638,12 +667,16 @@ function geom(W, H, f = 0) {
   return {x: (W - dw) / 2, y, dw, dh, portrait, bx: W / 2, by: y + dh * 0.48, br: dh * 0.236};
 }
 function draw(f) {
-  const fi = Math.floor(f), fr = f - fi, W = cv.width, H = cv.height, im = pick(fi), bg = '#0e0e10';
+  const fi = Math.floor(f), W = cv.width, H = cv.height, bg = '#0e0e10';
+  /* nearest loaded frame at or before f, and after it: crossfade between them so gaps still play smoothly */
+  let a = -1, b = -1;
+  for (let d = 0; d < 6; d++) { if (a < 0 && ready(fi - d)) a = fi - d; if (b < 0 && ready(fi + 1 + d)) b = fi + 1 + d; }
+  const im = a >= 0 ? imgs[a] : pick(fi), nx = a >= 0 && b >= 0 ? imgs[b] : null, fr = nx ? (f - a) / (b - a) : 0;
   cx.fillStyle = bg; cx.fillRect(0, 0, W, H);
   if (!im) return;
   const {x, y, dw, dh} = geom(W, H, f);
   cx.drawImage(im, x, y, dw, dh);
-  if (fr > 0.02 && ready(fi + 1)) { cx.globalAlpha = fr; cx.drawImage(imgs[fi + 1], x, y, dw, dh); cx.globalAlpha = 1; }
+  if (fr > 0.02) { cx.globalAlpha = fr; cx.drawImage(nx, x, y, dw, dh); cx.globalAlpha = 1; }
   const grad = (x0, y0, x1, y1) => { const g = cx.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, bg); g.addColorStop(1, 'rgba(14,14,16,0)'); return g; };
   if (y > 0) { cx.fillStyle = grad(0, y, 0, y + dh * 0.18); cx.fillRect(0, y, W, dh * 0.18); }
   if (y + dh < H) { cx.fillStyle = grad(0, y + dh, 0, y + dh * 0.8); cx.fillRect(0, y + dh * 0.8, W, dh * 0.2); }
@@ -677,8 +710,8 @@ function tick(now) {
   if (reduce && !introDone) { introDone = true; cur = START; }
   /* hold the intro until all its frames are loaded and decoded, so the drop plays smoothly; after 3s, or a scroll, skip it */
   if (!introDone && !introAt) {
-    if (introOK > START) introAt = now;
-    else if (now - t0 > 3000 || p > 0.002) { introDone = true; cur = START; }
+    if (introOK >= introTotal) introAt = now;
+    else if (now - t0 > 3000 || p > 0.002) { introDone = true; cur = START; if (now - t0 > 3000) goLite(); }
     else { requestAnimationFrame(tick); return; }
   }
   if (!introDone) {
