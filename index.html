@@ -313,8 +313,9 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 .sum div{display:flex;justify-content:space-between;gap:12px}.sum b{font-variant-numeric:tabular-nums;font-weight:600}
 .sum .tot{border-top:1px solid var(--line);padding-top:8px;font-size:18px}.sum .tot b{color:var(--lime)}
 .express{display:grid;gap:14px}
-#applePay{min-height:50px}
-#applePay button,#applePay apple-pay-button{width:100%!important;min-height:50px;border-radius:999px!important;--apple-pay-button-height:50px;--apple-pay-button-border-radius:999px}
+#applePay,#buyNowApple{min-height:50px}
+.buynow{margin-top:12px}.buy .ferr{margin-top:12px}
+#applePay button,#applePay apple-pay-button,#buyNowApple button,#buyNowApple apple-pay-button{width:100%!important;min-height:50px;border-radius:999px!important;--apple-pay-button-height:50px;--apple-pay-button-border-radius:999px}
 .or{display:flex;align-items:center;gap:12px;margin:0;color:var(--mute);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 #payForm{padding:0;background:none;gap:12px}
 #payForm h4{margin:6px 0 0;font:600 15px Inter,sans-serif;color:var(--ink)}
@@ -580,6 +581,8 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
           <div class="qty" aria-label="Quantity"><button type="button" id="qMinus" aria-label="Fewer">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="More">+</button></div>
           <button class="btn add" id="addBtn" type="button">Add to cart</button>
         </div>
+        <div class="buynow" id="buyNow" hidden><div id="buyNowApple"></div></div>
+        <p class="ferr" id="buyNowErr" role="alert" hidden></p>
         <p class="note">Checkout opens soon through Young Enterprise's official shop.</p>
         <p class="warn"><b>Allergy warning:</b> contains natural rubber latex. Not suitable for people with a latex allergy.</p>
       </div>
@@ -1156,70 +1159,88 @@ async function deliver(body) {
   });
   payForm.addEventListener('input', e => { e.target.style.outline = ''; });
 
-  /* Apple Pay: one tap, and the delivery address and email come from the customer's Wallet */
-  async function mountApplePay(q) {
-    $('express').hidden = true;
-    if (!SHOP.publicKey || !window.ApplePaySession) return;
+  /* Apple Pay: one tap, and the delivery address and email come from the customer's Wallet.
+     Used twice: in the checkout (for the cart) and straight under "Add to cart" (buy now, for the chosen quantity). */
+  async function applePayReady() {
+    if (!SHOP.publicKey || !window.ApplePaySession) return false;
+    await loadScript('https://js.sumup.com/swift-checkout/v1/sdk.js');
+    swift = swift || new window.SumUp.SwiftCheckout(SHOP.publicKey);
+    return true;
+  }
+  function makeRequest(q) {
+    const t = totals(q);
+    return swift.paymentRequest({
+      countryCode: 'GB', locale: 'en-GB',
+      total: {label: 'REGRIP', amount: {currency: 'GBP', value: t.total.toFixed(2)}},
+      shippingOptions: [{id: 'uk', label: 'UK delivery', amount: {currency: 'GBP', value: t.del.toFixed(2)}, description: 'Delivered to your address'}],
+    });
+  }
+  async function mountApplePay(o) { /* o: {box, wrap, getRequest, getQty, err, fromCart} */
+    o.wrap.hidden = true;
     try {
-      await loadScript('https://js.sumup.com/swift-checkout/v1/sdk.js');
-      swift = swift || new window.SumUp.SwiftCheckout(SHOP.publicKey);
-      const t = totals(q);
-      const request = swift.paymentRequest({
-        countryCode: 'GB', locale: 'en-GB',
-        total: {label: 'REGRIP', amount: {currency: 'GBP', value: t.total.toFixed(2)}},
-        shippingOptions: [{id: 'uk', label: 'UK delivery', amount: {currency: 'GBP', value: t.del.toFixed(2)}, description: 'Delivered to your address'}],
-      });
-      if (!(await request.canMakePayment())) return;
+      if (!(await applePayReady())) return;
+      const request = await o.getRequest();
+      if (!request || !(await request.canMakePayment())) return;
       const methods = (await request.availablePaymentMethods()).filter(m => m.id === 'apple_pay');
       if (!methods.length) return;
-      $('applePay').innerHTML = '';
-      const buttons = swift.elements({label: 'buy'});
-      buttons.onSubmit(ev => {
-        if (busy) return; busy = true; showErr('');
+      o.box.innerHTML = '';
+      const fail = msg => { o.err.textContent = msg; o.err.hidden = !msg; };
+      swift.elements({label: 'buy'}).onSubmit(ev => {
+        if (busy) return; busy = true; fail('');
+        const q = o.getQty(), req = o.current || request;
         let co = null;
-        request.show(ev)
+        req.show(ev)
           .then(async resp => {
             co = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'apple_pay'})});
             co.wallet = resp.details || {};
             return swift.processCheckout(co.id, resp);
           })
-          .then(() => confirmPaid(co, 'Apple Pay', 6))
-          .then(st => { if (st === 'paid') return; busy = false; if (st === 'unknown') return uncertain(co); showErr("Apple Pay didn't go through and you haven't been charged. Try again or pay by card."); })
+          .then(() => confirmPaid(co, 'Apple Pay', 6, o.fromCart))
+          .then(st => { if (st === 'paid') return; busy = false; if (st === 'unknown') return fail(uncertainText(co)); fail("Apple Pay didn't go through and you haven't been charged. Try again" + (o.fromCart ? ' or pay by card.' : ' or add to cart and pay by card.')); })
           .catch(err => {
             busy = false;
             if (window.SumUp && err instanceof window.SumUp.SwiftCheckout.Errors.PaymentRequestCancelledError) return;
             console.warn(err);
-            if (co) confirmPaid(co, 'Apple Pay', 4).then(st => { if (st === 'paid') return; if (st === 'unknown') return uncertain(co); showErr("Apple Pay didn't go through and you haven't been charged. Try again or pay by card."); });
-            else showErr("Apple Pay didn't go through. Try again or pay by card.");
+            if (co) confirmPaid(co, 'Apple Pay', 4, o.fromCart).then(st => { if (st === 'paid') return; fail(st === 'unknown' ? uncertainText(co) : "Apple Pay didn't go through and you haven't been charged. Try again."); });
+            else fail("Apple Pay didn't go through. Please try again.");
           });
-      }).mount({paymentMethods: methods, container: $('applePay')});
-      $('express').hidden = false;
-    } catch (e) { console.warn('Apple Pay unavailable', e); $('express').hidden = true; }
+      }).mount({paymentMethods: methods, container: o.box});
+      o.wrap.hidden = false;
+    } catch (e) { console.warn('Apple Pay unavailable', e); o.wrap.hidden = true; }
   }
+
+  /* checkout drawer version (whole cart) */
+  const cartApple = {box: $('applePay'), wrap: $('express'), err: payErr, fromCart: true, getQty: () => totalQty()};
+  cartApple.getRequest = async () => (cartApple.current = makeRequest(totalQty()));
+
+  /* product version: right under "Add to cart", for the quantity picked there; rebuilt when the quantity changes */
+  const prodApple = {box: $('buyNowApple'), wrap: $('buyNow'), err: $('buyNowErr'), fromCart: false, getQty: () => qty};
+  prodApple.getRequest = async () => (prodApple.current = makeRequest(qty));
+  const refreshProd = () => { if (swift && !prodApple.wrap.hidden) { prodApple.current = makeRequest(qty); prodApple.current.canMakePayment().catch(() => {}); } };
+  $('qMinus').addEventListener('click', refreshProd); $('qPlus').addEventListener('click', refreshProd);
 
   /* only SumUp's own record counts as proof of payment, so ask our server to check it */
   /* returns 'paid', a SumUp status (PENDING / FAILED / EXPIRED: not charged), or 'unknown' if we couldn't reach the check */
-  async function confirmPaid(co, method, tries) {
+  async function confirmPaid(co, method, tries, fromCart = true) {
     let v = null;
     for (let i = 0; i < tries; i++) {
       try { v = await api('/api/verify?id=' + encodeURIComponent(co.id) + '&qty=' + co.qty); } catch (e) { v = null; }
       if (v && (v.paid || v.status === 'FAILED' || v.status === 'EXPIRED')) break;
       if (i < tries - 1) await new Promise(r => setTimeout(r, 1500));
     }
-    if (v && v.paid) { finish(co, v, method); return 'paid'; }
+    if (v && v.paid) { finish(co, v, method, fromCart); return 'paid'; }
     if (v && v.status === 'PAID') return 'unknown'; /* paid but failed our checks: needs a human */
     return v ? v.status : 'unknown';
   }
-  function uncertain(co) {
-    showErr(`We couldn't confirm your payment yet. Please don't pay again: email sales@ukregrip.co.uk with reference ${co.reference} and we'll check it for you.`);
-  }
+  const uncertainText = co => `We couldn't confirm your payment yet. Please don't pay again: email sales@ukregrip.co.uk with reference ${co.reference} and we'll check it for you.`;
+  function uncertain(co) { showErr(uncertainText(co)); }
 
   function walletText(w) {
     const a = w.shippingAddress || {}, c = w.contactInformation || {};
     const lines = [a.recipient || c.name || [c.givenName, c.familyName].filter(Boolean).join(' '), ...(a.addressLine || []), a.city || a.locality, a.postalCode, a.country].filter(Boolean);
     return {name: lines[0] || '', email: c.email || c.emailAddress || '', address: lines.slice(1).join(', '), raw: JSON.stringify({shippingAddress: a, contact: c}).slice(0, 1500)};
   }
-  function finish(co, v, method) {
+  function finish(co, v, method, fromCart = true) {
     const w = co.wallet ? walletText(co.wallet) : null;
     const name = w ? w.name : field('pName'), email = w ? w.email : field('pEmail');
     const address = w ? w.address : [field('pAddr1'), field('pAddr2'), field('pTown'), field('pPost').toUpperCase()].filter(Boolean).join(', ');
@@ -1232,7 +1253,10 @@ async function deliver(body) {
       ...(SHOP.test ? {Note: 'TEST MODE order: no real money taken'} : {})
     });
     track('purchase', {order_value: String(v.amount)});
-    cart = []; renderCart(); busy = false;
+    if (fromCart) { cart = []; renderCart(); }
+    busy = false;
+    /* buy-now from the product: open the drawer on the confirmation */
+    if (!fromCart) { openCart(); showView(true); renderSummary(v.qty); $('payTest').hidden = true; }
     DONE.order = ['Order placed!', `Thanks${name ? ' ' + name.split(' ')[0] : ''}. Your payment went through and your grips are on their way. We've got your delivery details.`];
     celebrate(payForm, 'order');
     const done = payForm.querySelector('.done'), ref = document.createElement('p');
@@ -1247,7 +1271,7 @@ async function deliver(body) {
     const q = totalQty(); if (!q) return;
     showView(true); renderSummary(q); showErr('');
     $('payTest').hidden = !SHOP.test;
-    if (q !== mountedQty) { mountedQty = q; mountCard(q); mountApplePay(q); }
+    if (q !== mountedQty) { mountedQty = q; mountCard(q); mountApplePay(cartApple); }
   }
   $('payBack').onclick = () => { if (!busy) showView(false); };
 
@@ -1255,6 +1279,7 @@ async function deliver(body) {
     if (!c || !c.enabled) return;
     SHOP = c;
     window.regripPay = {ready: true, open};
+    mountApplePay(prodApple);
     /* the shop note only changes once checkout is really open */
     const note = document.querySelector('.buy .note'); if (note) note.textContent = 'UK delivery £' + c.delivery.toFixed(2) + '. Secure checkout with Apple Pay or card, powered by SumUp.';
   }).catch(() => {});
