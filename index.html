@@ -1173,10 +1173,14 @@ async function deliver(body) {
     const t = totals(q);
     return swift.paymentRequest({
       countryCode: 'GB', locale: 'en-GB',
+      requiredInformation: ['shippingAddress'], /* makes Apple Pay ask for name, email, phone and delivery address */
       total: {label: 'REGRIP', amount: {currency: 'GBP', value: t.total.toFixed(2)}},
       shippingOptions: [{id: 'uk', label: 'UK delivery', amount: {currency: 'GBP', value: t.del.toFixed(2)}, description: 'Delivered to your address'}],
     });
   }
+  const prime = async req => { await req.canMakePayment(); await req.availablePaymentMethods(); return req; };
+  /* get a fresh, ready request for the next tap (a used or failed one can't be reused safely) */
+  const reprime = o => { const r = makeRequest(o.getQty()); prime(r).then(() => { o.current = r; }).catch(() => {}); };
   async function mountApplePay(o) { /* o: {box, wrap, getRequest, getQty, err, fromCart} */
     o.wrap.hidden = true;
     try {
@@ -1190,6 +1194,7 @@ async function deliver(body) {
       swift.elements({label: 'buy'}).onSubmit(ev => {
         if (busy) return; busy = true; fail('');
         const q = o.getQty(), req = o.current || request;
+        const why = err => SHOP.test && err ? ` [test info: ${(err.code || err.name || '')} ${(err.message || '')}`.slice(0, 200) + ']' : '';
         let co = null;
         req.show(ev)
           .then(async resp => {
@@ -1198,13 +1203,13 @@ async function deliver(body) {
             return swift.processCheckout(co.id, resp);
           })
           .then(() => confirmPaid(co, 'Apple Pay', 6, o.fromCart))
-          .then(st => { if (st === 'paid') return; busy = false; if (st === 'unknown') return fail(uncertainText(co)); fail("Apple Pay didn't go through and you haven't been charged. Try again" + (o.fromCart ? ' or pay by card.' : ' or add to cart and pay by card.')); })
+          .then(st => { reprime(o); if (st === 'paid') return; busy = false; if (st === 'unknown') return fail(uncertainText(co)); fail("Apple Pay didn't go through and you haven't been charged. Try again" + (o.fromCart ? ' or pay by card.' : ' or add to cart and pay by card.')); })
           .catch(err => {
-            busy = false;
+            busy = false; reprime(o);
             if (window.SumUp && err instanceof window.SumUp.SwiftCheckout.Errors.PaymentRequestCancelledError) return;
-            console.warn(err);
-            if (co) confirmPaid(co, 'Apple Pay', 4, o.fromCart).then(st => { if (st === 'paid') return; fail(st === 'unknown' ? uncertainText(co) : "Apple Pay didn't go through and you haven't been charged. Try again."); });
-            else fail("Apple Pay didn't go through. Please try again.");
+            console.warn('Apple Pay error', err);
+            if (co) confirmPaid(co, 'Apple Pay', 4, o.fromCart).then(st => { if (st === 'paid') return; fail((st === 'unknown' ? uncertainText(co) : "Apple Pay didn't go through and you haven't been charged. Try again.") + why(err)); });
+            else fail("Apple Pay didn't go through and you haven't been charged. Please try again" + (o.fromCart ? ' or pay by card.' : ' or add to cart and pay by card.') + why(err));
           });
       }).mount({paymentMethods: methods, container: o.box});
       o.wrap.hidden = false;
@@ -1218,7 +1223,7 @@ async function deliver(body) {
   /* product version: right under "Add to cart", for the quantity picked there; rebuilt when the quantity changes */
   const prodApple = {box: $('buyNowApple'), wrap: $('buyNow'), err: $('buyNowErr'), fromCart: false, getQty: () => qty};
   prodApple.getRequest = async () => (prodApple.current = makeRequest(qty));
-  const refreshProd = () => { if (swift && !prodApple.wrap.hidden) { prodApple.current = makeRequest(qty); prodApple.current.canMakePayment().catch(() => {}); } };
+  const refreshProd = () => { if (swift && !prodApple.wrap.hidden) reprime(prodApple); };
   $('qMinus').addEventListener('click', refreshProd); $('qPlus').addEventListener('click', refreshProd);
 
   /* only SumUp's own record counts as proof of payment, so ask our server to check it */
@@ -1239,8 +1244,9 @@ async function deliver(body) {
 
   function walletText(w) {
     const a = w.shippingAddress || {}, c = w.contactInformation || {};
-    const lines = [a.recipient || c.name || [c.givenName, c.familyName].filter(Boolean).join(' '), ...(a.addressLine || []), a.city || a.locality, a.postalCode, a.country].filter(Boolean);
-    return {name: lines[0] || '', email: c.email || c.emailAddress || '', address: lines.slice(1).join(', '), raw: JSON.stringify({shippingAddress: a, contact: c}).slice(0, 1500)};
+    const name = a.recipient || [c.firstName, c.lastName].filter(Boolean).join(' ') || c.name || '';
+    const address = [...(a.addressLines || a.addressLine || []), a.city, a.region, a.postalCode, a.country || a.countryCode].filter(Boolean).join(', ');
+    return {name, email: c.email || '', phone: c.phone || '', address, raw: JSON.stringify({shippingAddress: a, contact: c}).slice(0, 1500)};
   }
   function finish(co, v, method, fromCart = true) {
     const w = co.wallet ? walletText(co.wallet) : null;
@@ -1251,7 +1257,7 @@ async function deliver(body) {
       subject: `REGRIP: NEW ORDER ${v.reference} (${v.qty} x Grip Roll)`,
       Reference: v.reference, 'Paid by': method, Total: money(Number(v.amount)), Grips: String(v.qty),
       'SumUp transaction': v.transaction || '', 'SumUp checkout': co.id,
-      Name: name, email, 'Delivery address': address, ...(w ? {'Wallet details': w.raw} : {}),
+      Name: name, email, ...(w && w.phone ? {Phone: w.phone} : {}), 'Delivery address': address, ...(w ? {'Wallet details': w.raw} : {}),
       ...(SHOP.test ? {Note: 'TEST MODE order: no real money taken'} : {})
     });
     track('purchase', {order_value: String(v.amount)});
