@@ -305,6 +305,28 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 .cart-f .subt{display:flex;justify-content:space-between;font-size:18px}
 .soon p{color:var(--mute);font-size:14px;margin-bottom:12px}.soon p b{color:var(--ink)}
 .soon form{padding:0;background:none;gap:12px}
+/* checkout step: REGRIP look around SumUp's secure card fields */
+.pay{display:grid;gap:16px;padding-bottom:8px}
+.pay .back{justify-self:start;background:none;border:0;color:var(--lime);font:600 15px Inter,sans-serif;cursor:pointer;padding:6px 0;min-height:40px}
+.testmode{margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,190,60,.14);color:#ffd27a;font-size:14px}
+.sum{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:#1d1c19;font-size:15px}
+.sum div{display:flex;justify-content:space-between;gap:12px}.sum b{font-variant-numeric:tabular-nums;font-weight:600}
+.sum .tot{border-top:1px solid var(--line);padding-top:8px;font-size:18px}.sum .tot b{color:var(--lime)}
+.express{display:grid;gap:14px}
+#applePay{min-height:50px}
+#applePay button,#applePay apple-pay-button{width:100%!important;min-height:50px;border-radius:999px!important;--apple-pay-button-height:50px;--apple-pay-button-border-radius:999px}
+.or{display:flex;align-items:center;gap:12px;margin:0;color:var(--mute);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+#payForm{padding:0;background:none;gap:12px}
+#payForm h4{margin:6px 0 0;font:600 15px Inter,sans-serif;color:var(--ink)}
+#payForm label small{font-weight:400;color:var(--mute)}
+.cardbox{border-radius:20px;background:#fff;padding:4px;min-height:120px}
+.cardload{margin:0;padding:40px 16px;text-align:center;color:#555;font-size:14px}
+#sumup-card [data-sumup-id="widget__container"]{border-radius:16px;box-shadow:none;font-family:Inter,system-ui,sans-serif}
+#sumup-card [data-sumup-id="widget_header__title"]{display:none}
+#sumup-card [data-sumup-id="submit_button"]{display:none}
+#payBtn[disabled]{opacity:.45;cursor:default}
+.pay .done{background:#151517;inset:-10px -4px;position:fixed;top:0;bottom:0;right:0;left:auto;width:min(420px,100%)}
+.pay .done .ref{font:600 15px Inter,sans-serif;color:var(--lime);margin:0}
 .scrim{position:fixed;inset:0;z-index:75;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.on{opacity:1;pointer-events:auto}
 
@@ -583,6 +605,35 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
           <p class="ok" role="status">Thanks, you're on the list.</p>
         </form>
       </div>
+    </div>
+    <div class="pay" id="pay" hidden>
+      <button type="button" class="back" id="payBack">← Back to cart</button>
+      <p class="testmode" id="payTest" hidden><b>TEST MODE.</b> No real money is taken. Pay with a SumUp test card.</p>
+      <div class="sum">
+        <div><span id="sumItems">Grip Roll × 1</span><b id="sumGoods">£8.00</b></div>
+        <div><span>UK delivery</span><b id="sumDel">£1.49</b></div>
+        <div class="tot"><span>Total</span><b id="sumTotal">£9.49</b></div>
+      </div>
+      <div class="express" id="express" hidden>
+        <div id="applePay"></div>
+        <p class="or"><span>or pay by card</span></p>
+      </div>
+      <form id="payForm" novalidate data-clarity-mask="true">
+        <h4>Delivery address</h4>
+        <div class="fl"><label for="pName">Full name</label><input type="text" id="pName" required autocomplete="name"></div>
+        <div class="fl"><label for="pEmail">Email</label><input type="email" id="pEmail" required autocomplete="email" inputmode="email"></div>
+        <div class="fl"><label for="pAddr1">Address</label><input type="text" id="pAddr1" required autocomplete="address-line1"></div>
+        <div class="fl"><label for="pAddr2">Address line 2 <small>(optional)</small></label><input type="text" id="pAddr2" autocomplete="address-line2"></div>
+        <div class="two">
+          <div class="fl"><label for="pTown">Town or city</label><input type="text" id="pTown" required autocomplete="address-level2"></div>
+          <div class="fl"><label for="pPost">Postcode</label><input type="text" id="pPost" required autocomplete="postal-code" autocapitalize="characters"></div>
+        </div>
+        <h4>Card</h4>
+        <div class="cardbox"><div id="sumup-card"><p class="cardload">Loading secure card form…</p></div></div>
+        <button class="btn" id="payBtn" type="submit" disabled>Pay £9.49</button>
+        <p class="ferr" id="payErr" role="alert" hidden></p>
+        <p class="fnote">Payments are handled securely by SumUp. Your card details go straight to SumUp, never to us. UK delivery only. <a href="privacy.html">Privacy</a></p>
+      </form>
     </div>
   </div>
 </aside>
@@ -963,7 +1014,7 @@ $('addBtn').onclick = () => {
   track('add_to_cart');
   openCart();
 };
-$('checkoutBtn').onclick = () => { track('checkout_click'); $('soon').hidden = false; $('checkoutBtn').hidden = true; };
+$('checkoutBtn').onclick = () => { track('checkout_click'); if (window.regripPay && window.regripPay.ready) return window.regripPay.open(); $('soon').hidden = false; $('checkoutBtn').hidden = true; };
 renderCart();
 
 /* forms: sent to the team's inbox via Web3Forms (the access key is public by design) */
@@ -1038,6 +1089,177 @@ async function deliver(body) {
   });
   fm.addEventListener('input', e => e.target.style.outline = '');
 });
+/* ===== online checkout (SumUp). Stays switched off, showing "checkout opens soon", until the keys are set in Vercel ===== */
+(() => {
+  let SHOP = null, card = null, cardCheckout = null, swift = null, busy = false;
+  const view = $('pay'), payForm = $('payForm'), payBtn = $('payBtn'), payErr = $('payErr');
+  const totalQty = () => cart.reduce((a, l) => a + l.q, 0);
+  const totals = q => { const goods = q * SHOP.unit, del = SHOP.delivery; return {goods, del, total: Math.round((goods + del) * 100) / 100}; };
+  const api = async (path, opts) => { const r = await fetch(path, opts); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), {data: j}); return j; };
+  const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
+  const showErr = m => { payErr.textContent = m; payErr.hidden = !m; };
+  const field = id => $(id).value.trim();
+  const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/i;
+
+  function showView(on) {
+    view.hidden = !on;
+    $('cartItems').hidden = on;
+    document.querySelector('.cart-f').hidden = on;
+    document.querySelector('.cart-h h3').textContent = on ? 'Checkout' : 'Your cart';
+    document.querySelector('.cart-in').scrollTop = 0;
+  }
+  function renderSummary(q) {
+    const t = totals(q);
+    $('sumItems').textContent = 'Grip Roll × ' + q; $('sumGoods').textContent = money(t.goods);
+    $('sumDel').textContent = money(t.del); $('sumTotal').textContent = money(t.total);
+    payBtn.textContent = 'Pay ' + money(t.total);
+    return t;
+  }
+
+  /* card: create the checkout on our server, then mount SumUp's secure fields inside the REGRIP panel */
+  async function mountCard(q, keepError) {
+    payBtn.disabled = true; if (!keepError) showErr('');
+    try {
+      await loadScript('https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js');
+      cardCheckout = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'card'})});
+      const opts = {checkoutId: cardCheckout.id, amount: cardCheckout.amount.toFixed(2), currency: 'GBP', locale: 'en-GB', country: 'GB'};
+      if (card) { card.update(opts); }
+      else {
+        $('sumup-card').innerHTML = '';
+        card = window.SumUpCard.mount({id: 'sumup-card', ...opts, showSubmitButton: false, showFooter: true, onResponse: onCardResponse, onLoad: () => { payBtn.disabled = false; }});
+      }
+      payBtn.disabled = false;
+    } catch (e) {
+      console.warn(e); showErr("The card form didn't load. Check your connection and try again.");
+    }
+  }
+  async function onCardResponse(type, body) {
+    if (type === 'invalid') { busy = false; payBtn.disabled = false; payBtn.textContent = 'Pay ' + money(cardCheckout.amount); return; }
+    if (type === 'sent' || type === 'auth-screen') return;
+    if (type === 'success' || type === 'fail' || type === 'error') {
+      const st = await confirmPaid(cardCheckout, 'Card', type === 'success' ? 6 : 2);
+      if (st === 'paid') return;
+      busy = false; payBtn.textContent = 'Pay ' + money(cardCheckout.amount);
+      if (st === 'unknown' || (st === 'PENDING' && type === 'success')) return uncertain(cardCheckout);
+      /* PENDING, FAILED or EXPIRED: no money was taken */
+      showErr("The payment didn't go through and you haven't been charged. Check your card details or try another card.");
+      mountCard(totalQty(), true); /* a failed checkout can't be reused, so start a fresh one */
+    }
+  }
+  payForm.addEventListener('submit', e => {
+    e.preventDefault(); if (busy || !card) return;
+    const bad = [...payForm.querySelectorAll('[required]')].find(x => !x.value.trim() || (x.type === 'email' && !/^\S+@\S+\.\S+$/.test(x.value)) || (x.id === 'pPost' && !POSTCODE.test(x.value.trim())));
+    if (bad) { bad.focus(); bad.style.outline = '2px solid #ff8a6b'; showErr(bad.id === 'pPost' ? 'Please enter a full UK postcode.' : 'Please fill in your delivery details.'); return; }
+    showErr(''); busy = true; payBtn.disabled = true; payBtn.textContent = 'Processing…';
+    try { card.update({email: field('pEmail')}); } catch (x) {}
+    card.submit();
+  });
+  payForm.addEventListener('input', e => { e.target.style.outline = ''; });
+
+  /* Apple Pay: one tap, and the delivery address and email come from the customer's Wallet */
+  async function mountApplePay(q) {
+    $('express').hidden = true;
+    if (!SHOP.publicKey || !window.ApplePaySession) return;
+    try {
+      await loadScript('https://js.sumup.com/swift-checkout/v1/sdk.js');
+      swift = swift || new window.SumUp.SwiftCheckout(SHOP.publicKey);
+      const t = totals(q);
+      const request = swift.paymentRequest({
+        countryCode: 'GB', locale: 'en-GB',
+        total: {label: 'REGRIP', amount: {currency: 'GBP', value: t.total.toFixed(2)}},
+        shippingOptions: [{id: 'uk', label: 'UK delivery', amount: {currency: 'GBP', value: t.del.toFixed(2)}, description: 'Delivered to your address'}],
+      });
+      if (!(await request.canMakePayment())) return;
+      const methods = (await request.availablePaymentMethods()).filter(m => m.id === 'apple_pay');
+      if (!methods.length) return;
+      $('applePay').innerHTML = '';
+      const buttons = swift.elements({label: 'buy'});
+      buttons.onSubmit(ev => {
+        if (busy) return; busy = true; showErr('');
+        let co = null;
+        request.show(ev)
+          .then(async resp => {
+            co = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'apple_pay'})});
+            co.wallet = resp.details || {};
+            return swift.processCheckout(co.id, resp);
+          })
+          .then(() => confirmPaid(co, 'Apple Pay', 6))
+          .then(st => { if (st === 'paid') return; busy = false; if (st === 'unknown') return uncertain(co); showErr("Apple Pay didn't go through and you haven't been charged. Try again or pay by card."); })
+          .catch(err => {
+            busy = false;
+            if (window.SumUp && err instanceof window.SumUp.SwiftCheckout.Errors.PaymentRequestCancelledError) return;
+            console.warn(err);
+            if (co) confirmPaid(co, 'Apple Pay', 4).then(st => { if (st === 'paid') return; if (st === 'unknown') return uncertain(co); showErr("Apple Pay didn't go through and you haven't been charged. Try again or pay by card."); });
+            else showErr("Apple Pay didn't go through. Try again or pay by card.");
+          });
+      }).mount({paymentMethods: methods, container: $('applePay')});
+      $('express').hidden = false;
+    } catch (e) { console.warn('Apple Pay unavailable', e); $('express').hidden = true; }
+  }
+
+  /* only SumUp's own record counts as proof of payment, so ask our server to check it */
+  /* returns 'paid', a SumUp status (PENDING / FAILED / EXPIRED: not charged), or 'unknown' if we couldn't reach the check */
+  async function confirmPaid(co, method, tries) {
+    let v = null;
+    for (let i = 0; i < tries; i++) {
+      try { v = await api('/api/verify?id=' + encodeURIComponent(co.id) + '&qty=' + co.qty); } catch (e) { v = null; }
+      if (v && (v.paid || v.status === 'FAILED' || v.status === 'EXPIRED')) break;
+      if (i < tries - 1) await new Promise(r => setTimeout(r, 1500));
+    }
+    if (v && v.paid) { finish(co, v, method); return 'paid'; }
+    if (v && v.status === 'PAID') return 'unknown'; /* paid but failed our checks: needs a human */
+    return v ? v.status : 'unknown';
+  }
+  function uncertain(co) {
+    showErr(`We couldn't confirm your payment yet. Please don't pay again: email sales@ukregrip.co.uk with reference ${co.reference} and we'll check it for you.`);
+  }
+
+  function walletText(w) {
+    const a = w.shippingAddress || {}, c = w.contactInformation || {};
+    const lines = [a.recipient || c.name || [c.givenName, c.familyName].filter(Boolean).join(' '), ...(a.addressLine || []), a.city || a.locality, a.postalCode, a.country].filter(Boolean);
+    return {name: lines[0] || '', email: c.email || c.emailAddress || '', address: lines.slice(1).join(', '), raw: JSON.stringify({shippingAddress: a, contact: c}).slice(0, 1500)};
+  }
+  function finish(co, v, method) {
+    const w = co.wallet ? walletText(co.wallet) : null;
+    const name = w ? w.name : field('pName'), email = w ? w.email : field('pEmail');
+    const address = w ? w.address : [field('pAddr1'), field('pAddr2'), field('pTown'), field('pPost').toUpperCase()].filter(Boolean).join(', ');
+    deliver({
+      access_key: FORM_KEY, from_name: 'REGRIP website',
+      subject: `REGRIP: NEW ORDER ${v.reference} (${v.qty} x Grip Roll)`,
+      Reference: v.reference, 'Paid by': method, Total: money(Number(v.amount)), Grips: String(v.qty),
+      'SumUp transaction': v.transaction || '', 'SumUp checkout': co.id,
+      Name: name, email, 'Delivery address': address, ...(w ? {'Wallet details': w.raw} : {}),
+      ...(SHOP.test ? {Note: 'TEST MODE order: no real money taken'} : {})
+    });
+    track('purchase', {order_value: String(v.amount)});
+    cart = []; renderCart(); busy = false;
+    DONE.order = ['Order placed!', `Thanks${name ? ' ' + name.split(' ')[0] : ''}. Your payment went through and your grips are on their way. We've got your delivery details.`];
+    celebrate(payForm, 'order');
+    const done = payForm.querySelector('.done'), ref = document.createElement('p');
+    ref.className = 'ref'; ref.textContent = 'Order ' + v.reference; done.insertBefore(ref, done.querySelector('p'));
+    const close = document.createElement('button'); close.type = 'button'; close.className = 'btn'; close.textContent = 'Back to the site';
+    close.onclick = () => { done.remove(); payForm.reset(); showView(false); closeCart(); };
+    done.appendChild(close);
+  }
+
+  let mountedQty = 0;
+  async function open() {
+    const q = totalQty(); if (!q) return;
+    showView(true); renderSummary(q); showErr('');
+    $('payTest').hidden = !SHOP.test;
+    if (q !== mountedQty) { mountedQty = q; mountCard(q); mountApplePay(q); }
+  }
+  $('payBack').onclick = () => { if (!busy) showView(false); };
+
+  fetch('/api/config', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(c => {
+    if (!c || !c.enabled) return;
+    SHOP = c;
+    window.regripPay = {ready: true, open};
+    /* the shop note only changes once checkout is really open */
+    const note = document.querySelector('.buy .note'); if (note) note.textContent = 'UK delivery £' + c.delivery.toFixed(2) + '. Secure checkout with Apple Pay or card, powered by SumUp.';
+  }).catch(() => {});
+})();
+
 }
 </script>
 </body>
