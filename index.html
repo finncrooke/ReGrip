@@ -1283,7 +1283,10 @@ async function deliver(body) {
   }
   $('payBack').onclick = () => { if (!busy) showView(false); };
 
-  fetch('/api/config', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(c => {
+  /* Online checkout is built but switched off for now: the cart shows the "not open yet, leave your email" box instead.
+     Set this to true to turn the SumUp checkout and Apple Pay buttons back on (the keys are already in Vercel). */
+  const ONLINE_CHECKOUT = false;
+  if (ONLINE_CHECKOUT) fetch('/api/config', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(c => {
     if (!c || !c.enabled) return;
     SHOP = c;
     window.regripPay = {ready: true, open};
