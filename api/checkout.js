@@ -20,7 +20,7 @@ module.exports = async (req, res) => {
       amount,
       currency: PRICE.currency,
       merchant_code: env().merchant,
-      description: `REGRIP ${ref}: ${qty} x Grip Roll + UK delivery (${method === 'apple_pay' ? 'Apple Pay' : 'card'})`,
+      description: `REGRIP pre-order ${ref}: ${qty} x Grip Roll + UK delivery (${method === 'apple_pay' ? 'Apple Pay' : 'card'})`,
       valid_until: new Date(Date.now() + 60 * 60 * 1000).toISOString(),
     }),
   });

@@ -311,7 +311,8 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 .testmode{margin:0;padding:10px 14px;border-radius:12px;background:rgba(255,190,60,.14);color:#ffd27a;font-size:14px}
 .sum{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:#1d1c19;font-size:15px}
 .sum div{display:flex;justify-content:space-between;gap:12px}.sum b{font-variant-numeric:tabular-nums;font-weight:600}
-.sum .tot{border-top:1px solid var(--line);padding-top:8px;font-size:18px}.sum .tot b{color:var(--lime)}
+.sum .tot{border-top:1px solid var(--line);padding-top:8px;font-size:18px}
+.sum .preo{margin:2px 0 0;font-size:13px;color:var(--mute)}.sum .tot b{color:var(--lime)}
 .express{display:grid;gap:14px}
 #applePay,#buyNowApple{min-height:50px}
 .buynow{margin-top:12px}.buy .ferr{margin-top:12px}
@@ -618,6 +619,7 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
         <div><span id="sumItems">Grip Roll × 1</span><b id="sumGoods">£8.00</b></div>
         <div><span>UK delivery</span><b id="sumDel">£1.49</b></div>
         <div class="tot"><span>Total</span><b id="sumTotal">£9.49</b></div>
+        <p class="preo">This is a pre-order. You pay now and we'll email you when your grip ships.</p>
       </div>
       <div class="express" id="express" hidden>
         <div id="applePay"></div>
@@ -1110,7 +1112,7 @@ async function deliver(body) {
     view.hidden = !on;
     $('cartItems').hidden = on;
     document.querySelector('.cart-f').hidden = on;
-    document.querySelector('.cart-h h3').textContent = on ? 'Checkout' : 'Your cart';
+    document.querySelector('.cart-h h3').textContent = on ? 'Pre-order' : 'Your cart';
     document.querySelector('.cart-in').scrollTop = 0;
   }
   function renderSummary(q) {
@@ -1191,7 +1193,7 @@ async function deliver(body) {
       if (!methods.length) return;
       o.box.innerHTML = '';
       const fail = msg => { o.err.textContent = msg; o.err.hidden = !msg; };
-      swift.elements({label: 'buy'}).onSubmit(ev => {
+      swift.elements({label: 'order'}).onSubmit(ev => {
         if (busy) return; busy = true; fail('');
         const q = o.getQty(), req = o.current || request;
         const why = err => SHOP.test && err ? ` [test info: ${(err.code || err.name || '')} ${(err.message || '')}`.slice(0, 200) + ']' : '';
@@ -1254,7 +1256,7 @@ async function deliver(body) {
     const address = w ? w.address : [field('pAddr1'), field('pAddr2'), field('pTown'), field('pPost').toUpperCase()].filter(Boolean).join(', ');
     deliver({
       access_key: FORM_KEY, from_name: 'REGRIP website',
-      subject: `REGRIP: NEW ORDER ${v.reference} (${v.qty} x Grip Roll)`,
+      subject: `REGRIP: NEW PRE-ORDER ${v.reference} (${v.qty} x Grip Roll)`,
       Reference: v.reference, 'Paid by': method, Total: money(Number(v.amount)), Grips: String(v.qty),
       'SumUp transaction': v.transaction || '', 'SumUp checkout': co.id,
       Name: name, email, ...(w && w.phone ? {Phone: w.phone} : {}), 'Delivery address': address, ...(w ? {'Wallet details': w.raw} : {}),
@@ -1265,7 +1267,7 @@ async function deliver(body) {
     busy = false;
     /* buy-now from the product: open the drawer on the confirmation */
     if (!fromCart) { openCart(); showView(true); renderSummary(v.qty); $('payTest').hidden = true; }
-    DONE.order = ['Order placed!', `Thanks${name ? ' ' + name.split(' ')[0] : ''}. Your payment went through and your grips are on their way. We've got your delivery details.`];
+    DONE.order = ['Pre-order placed!', `Thanks${name ? ' ' + name.split(' ')[0] : ''}. Your payment went through and your grip is reserved. We'll email you when it's on its way.`];
     celebrate(payForm, 'order');
     const done = payForm.querySelector('.done'), ref = document.createElement('p');
     ref.className = 'ref'; ref.textContent = 'Order ' + v.reference; done.insertBefore(ref, done.querySelector('p'));
@@ -1285,14 +1287,16 @@ async function deliver(body) {
 
   /* Online checkout is built but switched off for now: the cart shows the "not open yet, leave your email" box instead.
      Set this to true to turn the SumUp checkout and Apple Pay buttons back on (the keys are already in Vercel). */
-  const ONLINE_CHECKOUT = false;
+  const ONLINE_CHECKOUT = true;
   if (ONLINE_CHECKOUT) fetch('/api/config', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(c => {
     if (!c || !c.enabled) return;
     SHOP = c;
     window.regripPay = {ready: true, open};
     mountApplePay(prodApple);
     /* the shop note only changes once checkout is really open */
-    const note = document.querySelector('.buy .note'); if (note) note.textContent = 'UK delivery £' + c.delivery.toFixed(2) + '. Secure checkout with Apple Pay or card, powered by SumUp.';
+    const note = document.querySelector('.buy .note'); if (note) note.innerHTML = '<b>Pre-orders open.</b> £' + c.unit + ' per grip + £' + c.delivery.toFixed(2) + ' UK delivery. We\'ll email you when your order ships. Secure checkout with Apple Pay or card, powered by SumUp.';
+    const add = $('addBtn'); if (add) add.textContent = 'Pre-order';
+    $('checkoutBtn').textContent = 'Pre-order now';
   }).catch(() => {});
 })();
 
