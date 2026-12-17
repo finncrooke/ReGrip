@@ -28,5 +28,6 @@ module.exports = async (req, res) => {
     console.error('SumUp create checkout failed', r.status, r.body);
     return send(res, 502, { error: "We couldn't start the payment. Please try again in a moment." });
   }
-  send(res, 200, { id: r.body.id, reference: ref, amount, currency: PRICE.currency, qty });
+  // SumUp marks sandbox checkouts itself, so the TEST MODE banner can't show on the real account by mistake
+  send(res, 200, { id: r.body.id, reference: ref, amount, currency: PRICE.currency, qty, test: r.body.merchant_sandbox === true });
 };

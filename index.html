@@ -619,7 +619,7 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
         <div><span id="sumItems">Grip Roll × 1</span><b id="sumGoods">£8.00</b></div>
         <div><span>UK delivery</span><b id="sumDel">£1.49</b></div>
         <div class="tot"><span>Total</span><b id="sumTotal">£9.49</b></div>
-        <p class="preo">This is a pre-order. You pay now and we'll email you when your grip ships.</p>
+        <p class="preo">This is a pre-order. Grips are available late February. You pay now and we'll email you when yours ships.</p>
       </div>
       <div class="express" id="express" hidden>
         <div id="applePay"></div>
@@ -1129,6 +1129,7 @@ async function deliver(body) {
     try {
       await loadScript('https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js');
       cardCheckout = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'card'})});
+      SHOP.test = !!cardCheckout.test; $('payTest').hidden = !SHOP.test;
       const opts = {checkoutId: cardCheckout.id, amount: cardCheckout.amount.toFixed(2), currency: 'GBP', locale: 'en-GB', country: 'GB'};
       if (card) { card.update(opts); }
       else {
@@ -1260,14 +1261,14 @@ async function deliver(body) {
       Reference: v.reference, 'Paid by': method, Total: money(Number(v.amount)), Grips: String(v.qty),
       'SumUp transaction': v.transaction || '', 'SumUp checkout': co.id,
       Name: name, email, ...(w && w.phone ? {Phone: w.phone} : {}), 'Delivery address': address, ...(w ? {'Wallet details': w.raw} : {}),
-      ...(SHOP.test ? {Note: 'TEST MODE order: no real money taken'} : {})
+      ...(co.test ? {Note: 'TEST MODE order: no real money taken'} : {})
     });
     track('purchase', {order_value: String(v.amount)});
     if (fromCart) { cart = []; renderCart(); }
     busy = false;
     /* buy-now from the product: open the drawer on the confirmation */
     if (!fromCart) { openCart(); showView(true); renderSummary(v.qty); $('payTest').hidden = true; }
-    DONE.order = ['Pre-order placed!', `Thanks${name ? ' ' + name.split(' ')[0] : ''}. Your payment went through and your grip is reserved. We'll email you when it's on its way.`];
+    DONE.order = ['Pre-order placed!', `Thanks${name ? ' ' + name.split(' ')[0] : ''}. Your payment went through and your grip is reserved. It's available late February and we'll email you when it's on its way.`];
     celebrate(payForm, 'order');
     const done = payForm.querySelector('.done'), ref = document.createElement('p');
     ref.className = 'ref'; ref.textContent = 'Order ' + v.reference; done.insertBefore(ref, done.querySelector('p'));
@@ -1290,11 +1291,11 @@ async function deliver(body) {
   const ONLINE_CHECKOUT = true;
   if (ONLINE_CHECKOUT) fetch('/api/config', {cache: 'no-store'}).then(r => r.ok ? r.json() : null).then(c => {
     if (!c || !c.enabled) return;
-    SHOP = c;
+    SHOP = c; SHOP.test = false; /* set per checkout from SumUp's own sandbox flag */
     window.regripPay = {ready: true, open};
     mountApplePay(prodApple);
     /* the shop note only changes once checkout is really open */
-    const note = document.querySelector('.buy .note'); if (note) note.innerHTML = '<b>Pre-orders open.</b> £' + c.unit + ' per grip + £' + c.delivery.toFixed(2) + ' UK delivery. We\'ll email you when your order ships. Secure checkout with Apple Pay or card, powered by SumUp.';
+    const note = document.querySelector('.buy .note'); if (note) note.innerHTML = '<b>Pre-orders open. Available late February.</b> £' + c.unit + ' per grip + £' + c.delivery.toFixed(2) + ' UK delivery. Secure checkout with Apple Pay or card, powered by SumUp.';
     const add = $('addBtn'); if (add) add.textContent = 'Pre-order';
     $('checkoutBtn').textContent = 'Pre-order now';
   }).catch(() => {});
