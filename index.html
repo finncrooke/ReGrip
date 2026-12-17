@@ -315,7 +315,7 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 .sum .preo{margin:2px 0 0;font-size:13px;color:var(--mute)}.sum .tot b{color:var(--lime)}
 .express{display:grid;gap:14px}
 #applePay,#buyNowApple{min-height:50px}
-.buynow{margin-top:12px}.buy .ferr{margin-top:12px}
+.buynow{margin-top:14px;display:grid;gap:10px}.buy .ferr{margin-top:12px}
 #applePay button,#applePay apple-pay-button,#buyNowApple button,#buyNowApple apple-pay-button{width:100%!important;min-height:50px;border-radius:999px!important;--apple-pay-button-height:50px;--apple-pay-button-border-radius:999px}
 .or{display:flex;align-items:center;gap:12px;margin:0;color:var(--mute);font-size:13px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
 #payForm{padding:0;background:none;gap:12px}
@@ -584,7 +584,7 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
           <div class="qty" aria-label="Quantity"><button type="button" id="qMinus" aria-label="Fewer">−</button><output id="qVal">1</output><button type="button" id="qPlus" aria-label="More">+</button></div>
           <button class="btn add" id="addBtn" type="button">Add to cart</button>
         </div>
-        <div class="buynow" id="buyNow" hidden><div id="buyNowApple"></div></div>
+        <div class="buynow" id="buyNow" hidden><p class="or">or order with Apple Pay</p><div id="buyNowApple"></div></div>
         <p class="ferr" id="buyNowErr" role="alert" hidden></p>
         <p class="note">Checkout opens soon through Young Enterprise's official shop.</p>
         <p class="warn"><b>Allergy warning:</b> contains natural rubber latex. Not suitable for people with a latex allergy.</p>
