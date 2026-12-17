@@ -312,7 +312,15 @@ input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 8px rgba(219,
 .sum{display:grid;gap:8px;padding:14px 16px;border-radius:16px;background:#1d1c19;font-size:15px}
 .sum div{display:flex;justify-content:space-between;gap:12px}.sum b{font-variant-numeric:tabular-nums;font-weight:600}
 .sum .tot{border-top:1px solid var(--line);padding-top:8px;font-size:18px}
-.sum .preo{margin:2px 0 0;font-size:13px;color:var(--mute)}.sum .tot b{color:var(--lime)}
+.sum .preo{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.sum .disc b{color:var(--lime)}
+.promo{display:flex;gap:8px}
+.promo input{flex:1;min-height:48px;border-radius:14px;border:1px solid var(--line);background:#1a1916;color:var(--ink);font:600 15px Inter,sans-serif;padding:0 14px;letter-spacing:.04em;text-transform:uppercase}
+.promo input::placeholder{text-transform:none;letter-spacing:0;font-weight:400;color:var(--mute)}
+.promobtn{min-height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--lime);background:none;color:var(--lime);font:600 15px Inter,sans-serif;cursor:pointer}
+.promomsg{margin:-6px 0 0;font-size:14px;color:var(--lime)}.promomsg.bad{color:#ffb3a6}
+.promomsg button{background:none;border:0;color:var(--mute);text-decoration:underline;font:inherit;cursor:pointer;padding:0 0 0 6px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}.sum .tot b{color:var(--lime)}
 .express{display:grid;gap:14px}
 #applePay,#buyNowApple{min-height:50px}
 .buynow{margin-top:14px;display:grid;gap:10px}.buy .ferr{margin-top:12px}
@@ -617,10 +625,17 @@ window.clarity('consentv2',{ad_Storage:"denied",analytics_Storage:ok==='yes'?"gr
       <p class="testmode" id="payTest" hidden><b>TEST MODE.</b> No real money is taken. Pay with a SumUp test card.</p>
       <div class="sum">
         <div><span id="sumItems">Grip Roll × 1</span><b id="sumGoods">£8.00</b></div>
+        <div class="disc" id="sumDiscRow" hidden><span id="sumDiscLabel">Promo</span><b id="sumDisc">−£0.00</b></div>
         <div><span>UK delivery</span><b id="sumDel">£1.49</b></div>
         <div class="tot"><span>Total</span><b id="sumTotal">£9.49</b></div>
         <p class="preo">This is a pre-order. Grips are available late February. You pay now and we'll email you when yours ships.</p>
       </div>
+      <div class="promo">
+        <label for="promoIn" class="vh">Promo code</label>
+        <input type="text" id="promoIn" placeholder="Promo code" autocomplete="off" autocapitalize="characters" spellcheck="false">
+        <button type="button" class="promobtn" id="promoBtn">Apply</button>
+      </div>
+      <p class="promomsg" id="promoMsg" role="status" hidden></p>
       <div class="express" id="express" hidden>
         <div id="applePay"></div>
         <p class="or"><span>or pay by card</span></p>
@@ -1101,7 +1116,12 @@ async function deliver(body) {
   let SHOP = null, card = null, cardCheckout = null, swift = null, busy = false;
   const view = $('pay'), payForm = $('payForm'), payBtn = $('payBtn'), payErr = $('payErr');
   const totalQty = () => cart.reduce((a, l) => a + l.q, 0);
-  const totals = q => { const goods = q * SHOP.unit, del = SHOP.delivery; return {goods, del, total: Math.round((goods + del) * 100) / 100}; };
+  let PROMO = null; /* {code, pct} once a code is accepted by the server */
+  const totals = (q, withPromo = true) => {
+    const goodsP = Math.round(q * SHOP.unit * 100), delP = Math.round(SHOP.delivery * 100);
+    const discP = withPromo && PROMO ? Math.round(goodsP * PROMO.pct / 100) : 0;
+    return {goods: goodsP / 100, disc: discP / 100, del: delP / 100, total: (goodsP - discP + delP) / 100};
+  };
   const api = async (path, opts) => { const r = await fetch(path, opts); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'Something went wrong'), {data: j}); return j; };
   const loadScript = src => new Promise((ok, no) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const t = document.createElement('script'); t.src = src; t.onload = ok; t.onerror = no; document.head.appendChild(t); });
   const showErr = m => { payErr.textContent = m; payErr.hidden = !m; };
@@ -1119,6 +1139,8 @@ async function deliver(body) {
     const t = totals(q);
     $('sumItems').textContent = 'Grip Roll × ' + q; $('sumGoods').textContent = money(t.goods);
     $('sumDel').textContent = money(t.del); $('sumTotal').textContent = money(t.total);
+    $('sumDiscRow').hidden = !t.disc;
+    if (t.disc) { $('sumDiscLabel').textContent = PROMO.code + ' (' + PROMO.pct + '% off grips)'; $('sumDisc').textContent = '−' + money(t.disc); }
     payBtn.textContent = 'Pay ' + money(t.total);
     return t;
   }
@@ -1128,7 +1150,7 @@ async function deliver(body) {
     payBtn.disabled = true; if (!keepError) showErr('');
     try {
       await loadScript('https://gateway.sumup.com/gateway/ecom/card/v2/sdk.js');
-      cardCheckout = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'card'})});
+      cardCheckout = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'card', promo: PROMO ? PROMO.code : undefined})});
       SHOP.test = !!cardCheckout.test; $('payTest').hidden = !SHOP.test;
       const opts = {checkoutId: cardCheckout.id, amount: cardCheckout.amount.toFixed(2), currency: 'GBP', locale: 'en-GB', country: 'GB'};
       if (card) { card.update(opts); }
@@ -1172,8 +1194,8 @@ async function deliver(body) {
     swift = swift || new window.SumUp.SwiftCheckout(SHOP.publicKey);
     return true;
   }
-  function makeRequest(q) {
-    const t = totals(q);
+  function makeRequest(q, withPromo = true) {
+    const t = totals(q, withPromo);
     return swift.paymentRequest({
       countryCode: 'GB', locale: 'en-GB',
       requiredInformation: ['shippingAddress'], /* makes Apple Pay ask for name, email, phone and delivery address */
@@ -1183,7 +1205,7 @@ async function deliver(body) {
   }
   const prime = async req => { await req.canMakePayment(); await req.availablePaymentMethods(); return req; };
   /* get a fresh, ready request for the next tap (a used or failed one can't be reused safely) */
-  const reprime = o => { const r = makeRequest(o.getQty()); prime(r).then(() => { o.current = r; }).catch(() => {}); };
+  const reprime = o => { const r = makeRequest(o.getQty(), o.fromCart); prime(r).then(() => { o.current = r; }).catch(() => {}); };
   async function mountApplePay(o) { /* o: {box, wrap, getRequest, getQty, err, fromCart} */
     o.wrap.hidden = true;
     try {
@@ -1201,7 +1223,7 @@ async function deliver(body) {
         let co = null;
         req.show(ev)
           .then(async resp => {
-            co = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'apple_pay'})});
+            co = await api('/api/checkout', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({qty: q, method: 'apple_pay', promo: o.fromCart && PROMO ? PROMO.code : undefined})});
             co.wallet = resp.details || {};
             return swift.processCheckout(co.id, resp);
           })
@@ -1225,7 +1247,7 @@ async function deliver(body) {
 
   /* product version: right under "Add to cart", for the quantity picked there; rebuilt when the quantity changes */
   const prodApple = {box: $('buyNowApple'), wrap: $('buyNow'), err: $('buyNowErr'), fromCart: false, getQty: () => qty};
-  prodApple.getRequest = async () => (prodApple.current = makeRequest(qty));
+  prodApple.getRequest = async () => (prodApple.current = makeRequest(qty, false));
   const refreshProd = () => { if (swift && !prodApple.wrap.hidden) reprime(prodApple); };
   $('qMinus').addEventListener('click', refreshProd); $('qPlus').addEventListener('click', refreshProd);
 
@@ -1258,7 +1280,7 @@ async function deliver(body) {
     deliver({
       access_key: FORM_KEY, from_name: 'REGRIP website',
       subject: `REGRIP: NEW PRE-ORDER ${v.reference} (${v.qty} x Grip Roll)`,
-      Reference: v.reference, 'Paid by': method, Total: money(Number(v.amount)), Grips: String(v.qty),
+      Reference: v.reference, 'Paid by': method, Total: money(Number(v.amount)), Grips: String(v.qty), ...(v.promo ? {'Promo code': v.promo.code + ' (' + v.promo.pct + '% off)'} : {}),
       'SumUp transaction': v.transaction || '', 'SumUp checkout': co.id,
       Name: name, email, ...(w && w.phone ? {Phone: w.phone} : {}), 'Delivery address': address, ...(w ? {'Wallet details': w.raw} : {}),
       ...(co.test ? {Note: 'TEST MODE order: no real money taken'} : {})
@@ -1276,6 +1298,28 @@ async function deliver(body) {
     close.onclick = () => { done.remove(); payForm.reset(); showView(false); closeCart(); };
     done.appendChild(close);
   }
+
+  /* promo code: checked by the server; when it changes, the payment is rebuilt for the new total */
+  const promoMsg = $('promoMsg');
+  function setPromo(p) {
+    PROMO = p; mountedQty = 0;
+    renderSummary(totalQty());
+    promoMsg.className = 'promomsg'; promoMsg.hidden = !p;
+    if (p) { promoMsg.textContent = p.code + ' applied: ' + p.pct + '% off your grips.'; const x = document.createElement('button'); x.type = 'button'; x.textContent = 'Remove'; x.onclick = () => { $('promoIn').value = ''; setPromo(null); }; promoMsg.appendChild(x); }
+    open();
+  }
+  async function applyPromo() {
+    const code = $('promoIn').value.trim(); if (!code || busy) return;
+    $('promoBtn').disabled = true;
+    try {
+      const r = await api('/api/promo?code=' + encodeURIComponent(code));
+      if (r.valid) { setPromo({code: r.code, pct: r.pct}); track('promo_applied'); }
+      else { promoMsg.hidden = false; promoMsg.className = 'promomsg bad'; promoMsg.textContent = "That code isn't valid."; }
+    } catch (e) { promoMsg.hidden = false; promoMsg.className = 'promomsg bad'; promoMsg.textContent = "Couldn't check the code. Try again."; }
+    $('promoBtn').disabled = false;
+  }
+  $('promoBtn').onclick = applyPromo;
+  $('promoIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); applyPromo(); } });
 
   let mountedQty = 0;
   async function open() {
